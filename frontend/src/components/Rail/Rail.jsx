@@ -15,7 +15,7 @@ const Rail = ({ children }) => {
   };
 
   const arrowClass =
-    "springy absolute top-[38%] hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-2xl font-bold text-ground hover:scale-110 md:flex";
+    "springy absolute top-[38%] hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-4 border-ink bg-sun text-2xl font-bold text-ink hover:scale-110 md:flex";
 
   return (
     <div className="relative">

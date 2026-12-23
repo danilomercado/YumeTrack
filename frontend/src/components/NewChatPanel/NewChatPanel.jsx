@@ -80,20 +80,20 @@ const NewChatPanel = ({ onClose, onStart }) => {
           placeholder="Buscar por nombre de usuario"
           aria-label="Buscar usuario"
           maxLength={50}
-          className="min-w-0 flex-1 rounded-xl bg-panel-2 px-4 py-2 text-sm text-paper"
+          className="min-w-0 flex-1 rounded-xl bg-mist px-4 py-2 text-sm text-ink"
         />
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full px-3 py-2 text-[13px] text-zinc-400 hover:bg-white/10 hover:text-paper"
+          className="rounded-full px-3 py-2 text-[13px] text-ink-soft hover:bg-sun hover:text-ink"
         >
           Cancelar
         </button>
       </div>
 
       {pending && (
-        <div className="pop-in mx-3 mb-2 rounded-2xl bg-panel-2 p-4">
-          <p className="text-sm text-paper">
+        <div className="pop-in mx-3 mb-2 rounded-2xl bg-mist p-4">
+          <p className="text-sm text-ink">
             No seguís a <span className="font-bold">{pending.userName}</span>.
             ¿Querés seguirlo antes de escribirle?
           </p>
@@ -102,7 +102,7 @@ const NewChatPanel = ({ onClose, onStart }) => {
               type="button"
               disabled={starting}
               onClick={() => start(pending, { follow: true })}
-              className="rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-paper hover:bg-accent-hover disabled:opacity-60"
+              className="rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-white hover:bg-accent-hover disabled:opacity-60"
             >
               Seguir y escribir
             </button>
@@ -110,7 +110,7 @@ const NewChatPanel = ({ onClose, onStart }) => {
               type="button"
               disabled={starting}
               onClick={() => start(pending, { follow: false })}
-              className="rounded-full bg-white/10 px-4 py-2 text-[13px] font-bold text-paper hover:bg-white/15 disabled:opacity-60"
+              className="rounded-full bg-ink/10 px-4 py-2 text-[13px] font-bold text-ink hover:bg-ink/15 disabled:opacity-60"
             >
               Solo escribir
             </button>
@@ -118,7 +118,7 @@ const NewChatPanel = ({ onClose, onStart }) => {
               type="button"
               disabled={starting}
               onClick={() => setPending(null)}
-              className="rounded-full px-3 py-2 text-[13px] text-zinc-400 hover:text-paper"
+              className="rounded-full px-3 py-2 text-[13px] text-ink-soft hover:text-ink"
             >
               Cancelar
             </button>
@@ -128,9 +128,9 @@ const NewChatPanel = ({ onClose, onStart }) => {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {loading ? (
-          <p className="p-4 text-sm text-zinc-400">Buscando...</p>
+          <p className="p-4 text-sm text-ink-soft">Buscando...</p>
         ) : people.length === 0 ? (
-          <p className="p-4 text-sm text-zinc-400">
+          <p className="p-4 text-sm text-ink-soft">
             {query.trim()
               ? "No encontramos a nadie con ese nombre."
               : "Todavía no seguís a nadie ni te siguen. Buscá a alguien por su nombre de usuario."}
@@ -138,7 +138,7 @@ const NewChatPanel = ({ onClose, onStart }) => {
         ) : (
           <>
             {!query.trim() && (
-              <p className="px-2 pb-1 text-[13px] text-zinc-400">
+              <p className="px-2 pb-1 text-[13px] text-ink-soft">
                 Tus seguidores y a quienes seguís
               </p>
             )}
@@ -149,7 +149,7 @@ const NewChatPanel = ({ onClose, onStart }) => {
                     type="button"
                     disabled={starting}
                     onClick={() => choose(person)}
-                    className="flex w-full items-center gap-3 rounded-2xl p-3 text-left transition hover:bg-panel-2 disabled:opacity-60"
+                    className="flex w-full items-center gap-3 rounded-2xl p-3 text-left transition hover:bg-mist disabled:opacity-60"
                   >
                     <UserAvatar
                       name={person.userName}
@@ -157,10 +157,10 @@ const NewChatPanel = ({ onClose, onStart }) => {
                       size="h-10 w-10"
                       text="text-sm"
                     />
-                    <span className="min-w-0 flex-1 truncate text-sm font-bold text-paper">
+                    <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink">
                       {person.userName}
                     </span>
-                    <span className="shrink-0 text-[13px] text-zinc-400">
+                    <span className="shrink-0 text-[13px] text-ink-soft">
                       {person.isFollowing
                         ? "Siguiendo"
                         : person.followsMe

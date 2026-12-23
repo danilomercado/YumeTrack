@@ -15,17 +15,15 @@ const NotFound = () => {
       />
       <div aria-hidden="true" className="relative h-44 w-56">
         <Sun className="sun-rise absolute left-1/2 top-0 h-32 -translate-x-1/2" />
-        <Torii className="torii-in absolute bottom-0 left-1/2 h-32 -translate-x-1/2 text-paper" />
+        <Torii className="torii-in absolute bottom-0 left-1/2 h-32 -translate-x-1/2 text-ink" />
       </div>
-      <h1 className="rise-in mt-2 text-4xl text-paper">
-        Esta página no existe
-      </h1>
-      <p className="rise-in mt-3 text-sm text-zinc-400 [animation-delay:90ms]">
+      <h1 className="rise-in mt-2 text-4xl text-ink">Esta página no existe</h1>
+      <p className="rise-in mt-3 text-sm text-ink-soft [animation-delay:90ms]">
         El enlace puede estar roto o la página fue movida.
       </p>
       <Link
         to="/"
-        className="springy shine rise-in mt-6 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-paper hover:-rotate-2 hover:scale-105 hover:bg-accent-hover [animation-delay:180ms]"
+        className="springy shine rise-in mt-6 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-white hover:-rotate-2 hover:scale-105 hover:bg-accent-hover [animation-delay:180ms]"
       >
         Volver al inicio
       </Link>

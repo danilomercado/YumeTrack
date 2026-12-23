@@ -49,31 +49,29 @@ const SuggestedUsers = () => {
 
   return (
     <div>
-      <h3 className="text-lg text-paper">A quién seguir</h3>
+      <h3 className="text-lg text-ink">A quién seguir</h3>
 
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {users.map((user, index) => (
           <li
             key={user.id}
             style={{ "--i": index }}
-            className="stagger-item flex items-center gap-3 rounded-2xl bg-panel-2 p-3"
+            className="stagger-item flex items-center gap-3 rounded-2xl bg-mist p-3"
           >
             <UserAvatar
               name={user.userName}
               src={user.avatarUrl}
-              tone={
-                user.id % 2 ? "bg-accent text-paper" : "bg-paper text-ground"
-              }
+              tone={user.id % 2 ? "bg-accent text-white" : "bg-ink text-white"}
             />
 
             <div className="min-w-0 flex-1">
               <Link
                 to={`/profile/${user.userName}`}
-                className="block truncate text-sm font-bold text-paper hover:text-accent-soft"
+                className="block truncate text-sm font-bold text-ink hover:text-accent"
               >
                 {user.userName}
               </Link>
-              <p className="text-[13px] text-zinc-400">
+              <p className="text-[13px] text-ink-soft">
                 {user.titlesCount} títulos · {user.followersCount} seguidores
               </p>
             </div>
@@ -83,8 +81,8 @@ const SuggestedUsers = () => {
               onClick={() => toggle(user)}
               className={`springy rounded-full px-4 py-1.5 text-[13px] font-bold hover:scale-105 ${
                 following[user.id]
-                  ? "bg-white/10 text-zinc-200"
-                  : "bg-paper text-ground hover:bg-accent hover:text-paper"
+                  ? "bg-ink/10 text-ink"
+                  : "bg-ink text-white hover:bg-accent hover:text-white"
               }`}
             >
               {following[user.id] ? "Siguiendo" : "+ Seguir"}

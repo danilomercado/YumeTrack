@@ -66,13 +66,13 @@ const AddToList = ({ title, onClose }) => {
 
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2">
-      <span className="text-sm font-bold text-paper">Agregar a una lista</span>
+      <span className="text-sm font-bold text-ink">Agregar a una lista</span>
 
       {lists.length === 0 ? (
         <Link
           to="/lists"
           onClick={onClose}
-          className="rounded-full bg-panel-2 px-4 py-2 text-sm font-bold text-paper hover:bg-white/10"
+          className="rounded-full bg-mist px-4 py-2 text-sm font-bold text-ink hover:bg-sun"
         >
           Crear mi primera lista
         </Link>
@@ -82,7 +82,7 @@ const AddToList = ({ title, onClose }) => {
             value={token}
             onChange={(e) => setToken(e.target.value)}
             aria-label="Elegí una lista"
-            className="max-w-[12rem] rounded-full bg-panel-2 px-4 py-2 text-sm text-paper"
+            className="max-w-[12rem] rounded-full bg-mist px-4 py-2 text-sm text-ink"
           >
             {lists.map((list) => (
               <option key={list.token} value={list.token}>
@@ -94,7 +94,7 @@ const AddToList = ({ title, onClose }) => {
             type="button"
             disabled={busy || !token}
             onClick={add}
-            className="rounded-full bg-panel-2 px-4 py-2 text-sm font-bold text-paper hover:bg-white/10 disabled:opacity-60"
+            className="rounded-full bg-mist px-4 py-2 text-sm font-bold text-ink hover:bg-sun disabled:opacity-60"
           >
             Agregar
           </button>
@@ -189,7 +189,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
 
   return createPortal(
     <div
-      className="fade-in fixed inset-0 z-[100] flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4"
+      className="fade-in fixed inset-0 z-[100] flex items-end justify-center bg-ink/75 p-0 sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -198,13 +198,13 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
         role="dialog"
         aria-modal="true"
         aria-label={title?.title || "Detalle del título"}
-        className="pop-in relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[2rem] bg-panel sm:rounded-[2rem]"
+        className="pop-in relative max-h-[92dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-[2rem] bg-white sm:rounded-[2rem] border-[3px] border-ink"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Cerrar"
-          className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-ground/80 text-paper hover:bg-accent"
+          className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-mist text-ink hover:bg-accent hover:text-white"
         >
           ✕
         </button>
@@ -214,7 +214,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
             <span className="ink-pulse kanji text-7xl text-accent">夢</span>
           </div>
         ) : !title ? (
-          <div className="p-8 text-zinc-400">No se pudo cargar el detalle.</div>
+          <div className="p-8 text-ink-soft">No se pudo cargar el detalle.</div>
         ) : (
           <>
             <div className="relative h-36 overflow-hidden bg-accent sm:h-44">
@@ -226,7 +226,6 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                   className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-xl"
                 />
               )}
-              <div className="speed-lines absolute -inset-[60%] opacity-70" />
             </div>
 
             <div className="relative -mt-24 grid gap-6 px-6 pb-6 sm:px-8 md:grid-cols-[200px_1fr]">
@@ -238,7 +237,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                     className="w-full rounded-2xl object-cover"
                   />
                 ) : (
-                  <div className="kanji flex aspect-[2/3] items-center justify-center rounded-2xl bg-panel-2 text-6xl text-zinc-600">
+                  <div className="kanji flex aspect-[2/3] items-center justify-center rounded-2xl bg-mist text-6xl text-ink/40">
                     夢
                   </div>
                 )}
@@ -251,8 +250,8 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                       key={fact}
                       className={`rounded-full px-3 py-1 text-[13px] font-bold ${
                         position === 0
-                          ? "bg-accent text-paper"
-                          : "bg-panel-2 text-zinc-300"
+                          ? "bg-accent text-white"
+                          : "bg-mist text-ink-soft"
                       }`}
                     >
                       {fact}
@@ -260,11 +259,11 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                   ))}
                 </div>
 
-                <h2 className="text-2xl leading-[1.15] text-paper sm:text-3xl">
+                <h2 className="text-2xl leading-[1.15] text-ink sm:text-3xl">
                   {title.title}
                 </h2>
 
-                <p className="mt-4 max-h-56 overflow-y-auto whitespace-pre-line pr-2 text-sm leading-7 text-zinc-300">
+                <p className="mt-4 max-h-56 overflow-y-auto whitespace-pre-line pr-2 text-sm leading-7 text-ink-soft">
                   {title.synopsis || "Sin sinopsis disponible."}
                 </p>
               </div>
@@ -272,7 +271,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
 
             {characters.length > 0 && (
               <div className="px-6 pb-6 sm:px-8">
-                <h3 className="mb-3 text-lg text-paper">Personajes</h3>
+                <h3 className="mb-3 text-lg text-ink">Personajes</h3>
 
                 <ul className="rail -mx-6 flex snap-x gap-4 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8">
                   {characters.map((character, position) => (
@@ -289,10 +288,10 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                         className={`h-20 w-20 rounded-full object-cover object-top ${
                           character.role === "main"
                             ? "ring-2 ring-accent"
-                            : "ring-1 ring-white/15"
+                            : "ring-1 ring-ink/30"
                         }`}
                       />
-                      <p className="mt-2 line-clamp-2 text-[13px] leading-tight text-zinc-300">
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-tight text-ink-soft">
                         {character.name}
                       </p>
                     </li>
@@ -312,12 +311,12 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
             </div>
 
             <div className="px-6 pb-6 sm:px-8">
-              <h3 className="mb-3 text-lg text-paper">Qué dice la comunidad</h3>
+              <h3 className="mb-3 text-lg text-ink">Qué dice la comunidad</h3>
 
               {reviews === null ? (
-                <div className="h-16 animate-pulse rounded-2xl bg-panel-2" />
+                <div className="h-16 animate-pulse rounded-2xl bg-mist" />
               ) : reviews.length === 0 ? (
-                <p className="rounded-2xl bg-panel-2 p-4 text-sm text-zinc-400">
+                <p className="rounded-2xl bg-mist p-4 text-sm text-ink-soft">
                   Todavía nadie reseñó este título. Podés ser el primero.
                 </p>
               ) : (
@@ -327,27 +326,27 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                       <Link
                         to={`/reviews/${review.userTitleId}`}
                         onClick={onClose}
-                        className="springy flex gap-3 rounded-2xl bg-panel-2 p-3 hover:-translate-y-0.5 hover:bg-white/10"
+                        className="springy flex gap-3 rounded-2xl bg-mist p-3 hover:-translate-y-0.5 hover:bg-sun"
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-paper">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white">
                           {review.userName.charAt(0).toUpperCase()}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2 text-sm">
-                            <span className="font-bold text-paper">
+                            <span className="font-bold text-ink">
                               {review.userName}
                             </span>
                             {review.score !== null &&
                               review.score !== undefined && (
-                                <span className="rounded-full bg-paper px-2 py-0.5 text-[13px] font-bold text-ground">
+                                <span className="rounded-full bg-ink px-2 py-0.5 text-[13px] font-bold text-white">
                                   ★ {review.score}/10
                                 </span>
                               )}
-                            <span className="ml-auto text-[13px] text-zinc-400">
+                            <span className="ml-auto text-[13px] text-ink-soft">
                               ♥ {review.likesCount}
                             </span>
                           </span>
-                          <span className="mt-1 line-clamp-2 block text-sm text-zinc-300">
+                          <span className="mt-1 line-clamp-2 block text-sm text-ink-soft">
                             {review.review}
                           </span>
                         </span>
@@ -358,8 +357,8 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
               )}
             </div>
 
-            <div className="bg-ground px-6 py-5 sm:px-8">
-              <p className="mb-3 text-sm font-bold text-paper">
+            <div className="bg-white px-6 py-5 sm:px-8">
+              <p className="mb-3 text-sm font-bold text-ink">
                 Agregar a tu lista como
               </p>
 
@@ -372,8 +371,8 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                     aria-pressed={status === option.value}
                     className={`springy rounded-full px-4 py-2 text-sm font-bold hover:scale-105 ${
                       status === option.value
-                        ? "bg-accent text-paper"
-                        : "bg-panel-2 text-zinc-300 hover:bg-white/10"
+                        ? "bg-accent text-white"
+                        : "bg-mist text-ink-soft hover:bg-sun"
                     }`}
                   >
                     {option.label}
@@ -386,8 +385,8 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                   aria-pressed={isFavorite}
                   className={`springy ml-auto flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold hover:scale-105 ${
                     isFavorite
-                      ? "bg-paper text-ground"
-                      : "bg-panel-2 text-zinc-300 hover:bg-white/10"
+                      ? "bg-ink text-white"
+                      : "bg-mist text-ink-soft hover:bg-sun"
                   }`}
                 >
                   <span aria-hidden="true">{isFavorite ? "♥" : "♡"}</span>
@@ -398,7 +397,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
               {isAuthenticated && <AddToList title={title} onClose={onClose} />}
 
               {submitError && (
-                <div className="mt-4 rounded-xl bg-red-500/10 p-3 text-sm text-red-300">
+                <div className="mt-4 rounded-xl bg-red-100 p-3 text-sm text-red-800">
                   {submitError}
                 </div>
               )}
@@ -407,7 +406,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-full bg-panel-2 px-6 py-3 text-sm font-bold text-paper hover:bg-white/10"
+                  className="rounded-full bg-mist px-6 py-3 text-sm font-bold text-ink hover:bg-sun"
                 >
                   Cancelar
                 </button>
@@ -416,7 +415,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
                   type="button"
                   onClick={handleAddClick}
                   disabled={isSubmitting || !onAdd}
-                  className="springy shine rounded-full bg-accent px-7 py-3 text-sm font-bold text-paper hover:scale-105 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                  className="springy shine rounded-full bg-accent px-7 py-3 text-sm font-bold text-white hover:scale-105 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting ? "Agregando..." : "Agregar a mi lista"}
                 </button>

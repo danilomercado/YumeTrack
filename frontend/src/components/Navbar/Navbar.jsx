@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Logo from "../Logo/Logo";
 import UserAvatar from "../UserAvatar/UserAvatar";
 import { useChat } from "../../context/ChatContext";
 import {
@@ -13,11 +14,7 @@ import { formatRelativeTime } from "../../utils/formatRelativeTime";
 const UNREAD_POLL_MS = 60000;
 
 const mobileLinkClass = ({ isActive }) =>
-  `block rounded-xl px-4 py-3 text-sm font-medium transition ${
-    isActive
-      ? "bg-white/10 text-paper"
-      : "text-zinc-400 hover:bg-panel-2 hover:text-paper"
-  }`;
+  `block rounded-xl px-4 py-3 font-bold ${isActive ? "bg-sun" : "hover:bg-mist"}`;
 
 const NAV_KANJI = {
   "/": "家",
@@ -43,10 +40,8 @@ const notificationLink = (n) => {
 };
 
 const navLinkClass = ({ isActive }) =>
-  `springy relative rounded-full px-3.5 py-2 text-sm font-bold hover:-translate-y-0.5 ${
-    isActive
-      ? "bg-accent text-paper"
-      : "text-zinc-300 hover:bg-panel-2 hover:text-paper"
+  `flex min-h-11 items-center border-b-[5px] px-1 pt-[5px] font-extrabold hover:text-accent ${
+    isActive ? "border-ink" : "border-transparent"
   }`;
 
 const Navbar = () => {
@@ -150,7 +145,10 @@ const Navbar = () => {
   const renderNavItem = (to, label) => (
     <NavLink to={to} end={to === "/"} className={navLinkClass}>
       <span className="flex items-center gap-1.5">
-        <span aria-hidden="true" className="kanji text-[15px]">
+        <span
+          aria-hidden="true"
+          className="manga hidden text-base text-accent xl:inline"
+        >
           {NAV_KANJI[to]}
         </span>
         {label}
@@ -161,41 +159,32 @@ const Navbar = () => {
   return (
     <header
       onClick={handleHeaderClick}
-      className="sticky top-0 z-50 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-6"
+      className="sticky top-0 z-50 border-b-[5px] border-ink bg-white px-4 pt-[env(safe-area-inset-top)] sm:px-6 lg:px-8"
     >
       <div
-        className={`header-bar mx-auto flex max-w-7xl items-center justify-between rounded-full bg-panel px-3 sm:px-5 ${
-          scrolled ? "h-14" : "h-16"
+        className={`header-bar mx-auto flex max-w-7xl items-center justify-between ${
+          scrolled ? "h-14" : "h-[4.5rem]"
         }`}
       >
         {/* LOGO */}
-        <Link to="/" className="group flex items-center gap-3">
+        <Link
+          to="/"
+          aria-label="YumeTrack, ir al inicio"
+          className="group flex items-center gap-3"
+        >
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent kanji text-xl leading-none text-paper stamp-in transition duration-200 group-hover:-rotate-12 group-hover:bg-accent-hover"
+            className="stamp-in manga flex h-10 w-10 items-center justify-center border-4 border-ink bg-sun text-xl leading-none group-hover:-rotate-12"
           >
             夢
           </span>
-          <span
-            aria-label="YumeTrack"
-            className="wave flex font-display text-xl text-paper max-[420px]:hidden"
-          >
-            {"YumeTrack".split("").map((letter, position) => (
-              <span
-                key={position}
-                aria-hidden="true"
-                style={{ "--i": position }}
-              >
-                {letter}
-              </span>
-            ))}
-          </span>
+          <Logo className="text-xl max-[420px]:hidden sm:text-2xl" />
         </Link>
 
         {isAuthenticated ? (
           <>
             {/* NAV DESKTOP */}
-            <nav className="hidden items-center gap-8 md:flex">
+            <nav className="hidden items-center gap-4 lg:flex xl:gap-7">
               {renderNavItem("/", "Inicio")}
               {renderNavItem("/search", "Buscar")}
               {renderNavItem("/feed", "Feed")}
@@ -213,7 +202,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={toggleNotifications}
-                className="relative flex h-11 w-11 items-center justify-center rounded-full bg-panel-2 text-paper transition hover:bg-white/10"
+                className="relative flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition hover:bg-sun"
                 aria-label="Abrir notificaciones"
                 aria-expanded={open}
               >
@@ -234,7 +223,7 @@ const Navbar = () => {
                 </svg>
 
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-paper">
+                  <span className="absolute -right-1 -top-1 flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-white">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -242,13 +231,13 @@ const Navbar = () => {
 
               {/* DROPDOWN */}
               {open && (
-                <div className="pop-in pop-in-origin-tr absolute right-0 top-14 w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-panel">
+                <div className="pop-in pop-in-origin-tr absolute right-0 top-14 w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-2xl border-4 border-ink bg-white">
                   <div className="flex items-center justify-between   px-4 py-3">
                     <div>
-                      <p className="text-sm font-semibold text-paper">
+                      <p className="text-sm font-semibold text-ink">
                         Notificaciones
                       </p>
-                      <p className="text-[13px] text-zinc-400">
+                      <p className="text-[13px] text-ink-soft">
                         Actividad reciente de tu cuenta
                       </p>
                     </div>
@@ -256,7 +245,7 @@ const Navbar = () => {
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
-                      className="rounded-xl bg-panel-2 px-2.5 py-1 text-[13px] text-zinc-300 transition hover:bg-white/10 hover:text-paper"
+                      className="rounded-xl bg-mist px-2.5 py-1 text-[13px] text-ink-soft transition hover:bg-sun hover:text-ink"
                     >
                       Cerrar
                     </button>
@@ -267,15 +256,15 @@ const Navbar = () => {
                         {Array.from({ length: 3 }).map((_, index) => (
                           <div
                             key={index}
-                            className="animate-pulse rounded-2xl bg-ground p-3"
+                            className="animate-pulse rounded-2xl bg-mist p-3"
                           >
-                            <div className="mb-2 h-4 w-32 rounded bg-white/10" />
-                            <div className="h-3 w-24 rounded bg-white/10" />
+                            <div className="mb-2 h-4 w-32 rounded bg-ink/10" />
+                            <div className="h-3 w-24 rounded bg-ink/10" />
                           </div>
                         ))}
                       </div>
                     ) : notifications.length === 0 ? (
-                      <div className="rounded-2xl bg-ground p-4 text-sm text-zinc-400">
+                      <div className="rounded-2xl bg-mist p-4 text-sm text-ink-soft">
                         No tenés notificaciones por ahora.
                       </div>
                     ) : (
@@ -283,21 +272,22 @@ const Navbar = () => {
                         {notifications.map((n) => {
                           const content = (
                             <div className="flex items-start gap-3">
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-paper">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-white">
                                 {n.actorUserName?.charAt(0)?.toUpperCase() ||
                                   "U"}
                               </div>
 
                               <div className="min-w-0">
-                                <p className="text-sm text-paper">
+                                <p className="text-sm text-ink">
                                   <span className="font-semibold">
                                     {n.actorUserName}
                                   </span>{" "}
-                                  {NOTIFICATION_TEXT[n.type] ?? "tuvo actividad"}
+                                  {NOTIFICATION_TEXT[n.type] ??
+                                    "tuvo actividad"}
                                 </p>
 
                                 {n.createdAt && (
-                                  <p className="mt-1 text-[13px] text-zinc-400">
+                                  <p className="mt-1 text-[13px] text-ink-soft">
                                     {formatRelativeTime(n.createdAt)}
                                   </p>
                                 )}
@@ -321,7 +311,7 @@ const Navbar = () => {
                                     },
                                   });
                                 }}
-                                className="block w-full rounded-2xl bg-ground p-3 text-left transition hover:bg-ground"
+                                className="block w-full rounded-2xl bg-mist p-3 text-left transition hover:bg-sun"
                               >
                                 {content}
                               </button>
@@ -333,7 +323,7 @@ const Navbar = () => {
                               key={n.id}
                               to={notificationLink(n)}
                               onClick={() => setOpen(false)}
-                              className="block rounded-2xl bg-ground p-3 transition hover:bg-ground"
+                              className="block rounded-2xl bg-mist p-3 transition hover:bg-sun"
                             >
                               {content}
                             </Link>
@@ -348,11 +338,11 @@ const Navbar = () => {
               {/* PROFILE */}
               <NavLink
                 to="/profile"
-                className={`springy hidden items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-bold text-paper hover:scale-105 sm:inline-flex ${
+                className={`springy hidden items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-bold text-ink hover:scale-105 sm:inline-flex ${
                   location.pathname === "/profile" ||
                   location.pathname.startsWith("/settings")
-                    ? "bg-accent"
-                    : "bg-panel-2 hover:bg-white/10"
+                    ? "bg-sun"
+                    : "bg-mist hover:bg-sun"
                 }`}
               >
                 <UserAvatar
@@ -360,7 +350,7 @@ const Navbar = () => {
                   src={user?.avatarUrl}
                   size="h-8 w-8"
                   text="text-[13px]"
-                  tone="bg-panel-2 text-paper"
+                  tone="bg-mist text-ink"
                 />
                 {user?.userName || "Perfil"}
               </NavLink>
@@ -369,7 +359,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="hidden rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-paper transition hover:bg-accent-hover md:inline-flex"
+                className="hidden whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-bold underline decoration-2 underline-offset-4 hover:text-accent xl:inline-flex"
               >
                 Cerrar sesión
               </button>
@@ -378,7 +368,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-panel-2 text-paper transition hover:bg-white/10 md:hidden"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition hover:bg-sun xl:hidden"
                 aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
                 aria-expanded={menuOpen}
               >
@@ -401,7 +391,7 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            <nav className="hidden items-center gap-8 md:flex">
+            <nav className="hidden items-center gap-4 lg:flex xl:gap-7">
               {renderNavItem("/", "Inicio")}
               {renderNavItem("/feed", "Feed")}
               {renderNavItem("/catalog", "Catálogo")}
@@ -410,14 +400,14 @@ const Navbar = () => {
             <div className="flex items-center gap-3">
               <NavLink
                 to="/login"
-                className="hidden rounded-full bg-panel-2 px-4 py-2.5 text-sm font-medium text-paper transition hover:bg-white/10 sm:inline-flex"
+                className="hidden rounded-full bg-mist px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-sun sm:inline-flex"
               >
                 Ingresar
               </NavLink>
 
               <NavLink
                 to="/register"
-                className="whitespace-nowrap rounded-full bg-accent px-4 py-2.5 text-sm font-bold text-paper transition hover:bg-accent-hover"
+                className="whitespace-nowrap rounded-full bg-accent px-4 py-2.5 text-sm font-bold text-white transition hover:bg-accent-hover"
               >
                 Crear cuenta
               </NavLink>
@@ -426,7 +416,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-panel-2 text-paper transition hover:bg-white/10 md:hidden"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-mist text-ink transition hover:bg-sun xl:hidden"
                 aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
                 aria-expanded={menuOpen}
               >
@@ -450,7 +440,7 @@ const Navbar = () => {
         )}
       </div>
       {menuOpen && (
-        <nav className="menu-in mx-auto mt-2 max-w-7xl rounded-3xl bg-panel px-4 py-3 md:hidden">
+        <nav className="menu-in max-h-[calc(100dvh-5rem)] overflow-y-auto border-t-4 border-ink bg-white py-3 xl:hidden">
           <NavLink to="/" className={mobileLinkClass} end>
             Inicio
           </NavLink>
@@ -487,7 +477,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-2 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-paper"
+                className="mt-2 w-full rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white"
               >
                 Cerrar sesión
               </button>

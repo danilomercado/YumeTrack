@@ -38,17 +38,17 @@ const ForgotPassword = () => {
       altText="¿Te acordaste?"
       altLabel="Volver a ingresar"
       altTo="/login"
-      characters={["/characters/itachi.webp", "/characters/gojo.webp"]}
+      characters={["/characters/ninja.webp", "/characters/mecanica.webp"]}
     >
       {sent ? (
-        <div className="mt-6 rounded-2xl bg-panel-2 p-5 text-sm leading-relaxed text-zinc-200">
+        <div className="mt-6 rounded-2xl bg-mist p-5 text-sm leading-relaxed text-ink">
           Si ese correo está registrado, ya te mandamos un enlace. Revisá tu
           bandeja de entrada y la carpeta de spam. El enlace vale 30 minutos.
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="mb-2 block text-sm text-zinc-300" htmlFor="email">
+            <label className="mb-2 block text-sm text-ink-soft" htmlFor="email">
               Correo
             </label>
             <input
@@ -58,12 +58,12 @@ const ForgotPassword = () => {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="tuemail@gmail.com"
-              className="w-full rounded-xl bg-ground px-4 py-3 text-paper"
+              className="w-full rounded-xl bg-white px-4 py-3 text-ink"
             />
           </div>
 
           {errorMessage && (
-            <div className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
               {errorMessage}
             </div>
           )}
@@ -71,7 +71,7 @@ const ForgotPassword = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-paper disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? "Enviando..." : "Enviar enlace"}
           </button>

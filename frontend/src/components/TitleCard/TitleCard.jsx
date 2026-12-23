@@ -11,7 +11,7 @@ const TitleCard = ({ title, onClick, index = 0, showType = true }) => {
       ? `${title.episodeCount} eps`
       : null;
 
-  const meta = [title.status, metaText].filter(Boolean).join(" · ");
+  const meta = [title.status, metaText].filter(Boolean).join(", ");
 
   return (
     <button
@@ -20,7 +20,7 @@ const TitleCard = ({ title, onClick, index = 0, showType = true }) => {
       style={{ "--i": Math.min(index, 9) }}
       className="stagger-item poster-card group flex w-full flex-col gap-3 rounded-2xl text-left"
     >
-      <div className="poster aspect-[2/3] bg-panel-2">
+      <div className={`poster aspect-[2/3] ${isManga ? "poster-ink" : ""}`}>
         {title.posterImage ? (
           <img
             src={title.posterImage}
@@ -30,15 +30,15 @@ const TitleCard = ({ title, onClick, index = 0, showType = true }) => {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center kanji text-6xl text-zinc-500">
+          <div className="flex h-full items-center justify-center kanji text-6xl text-ink-soft">
             夢
           </div>
         )}
 
         {showType && (
           <span
-            className={`absolute left-2 top-2 z-10 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${
-              isManga ? "bg-paper text-ground" : "bg-accent text-paper"
+            className={`absolute left-2 top-2 z-10 px-2.5 py-1 text-[13px] font-extrabold ${
+              isManga ? "bg-ink text-white" : "rounded-full bg-sun text-ink"
             }`}
           >
             {isManga ? "Manga" : "Anime"}
@@ -47,11 +47,11 @@ const TitleCard = ({ title, onClick, index = 0, showType = true }) => {
       </div>
 
       <div className="px-0.5">
-        <h3 className="poster-title line-clamp-2 text-sm font-bold leading-snug text-paper transition-colors duration-200 sm:text-[15px]">
+        <h3 className="poster-title line-clamp-2 text-sm font-bold leading-snug text-ink transition-colors duration-200 sm:text-[15px]">
           {title.title}
         </h3>
 
-        {meta && <p className="mt-1 text-[13px] text-zinc-400">{meta}</p>}
+        {meta && <p className="mt-1 text-[13px] text-ink-soft">{meta}</p>}
       </div>
     </button>
   );

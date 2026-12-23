@@ -11,10 +11,10 @@ import {
   setupMfaRequest,
 } from "../../services/securityService";
 
-const cardClass = "rounded-2xl bg-panel p-6 sm:p-8";
-const inputClass = "w-full rounded-xl bg-ground px-4 py-3 text-paper";
+const cardClass = "rounded-2xl bg-white p-6 sm:p-8 border-[3px] border-ink";
+const inputClass = "w-full rounded-xl bg-mist px-4 py-3 text-ink";
 const primaryButton =
-  "rounded-full bg-accent px-6 py-3 text-sm font-bold text-paper hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-full bg-accent px-6 py-3 text-sm font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60";
 
 const MfaCard = () => {
   const { toast } = useToast();
@@ -107,8 +107,8 @@ const MfaCard = () => {
     <section className={cardClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl text-paper">Verificación en dos pasos</h2>
-          <p className="mt-2 max-w-xl text-sm text-zinc-300">
+          <h2 className="text-2xl text-ink">Verificación en dos pasos</h2>
+          <p className="mt-2 max-w-xl text-sm text-ink-soft">
             Es opcional. Si la activás, además de la contraseña te pedimos un
             código de 6 dígitos de una app como Google Authenticator, Authy o
             1Password.
@@ -118,9 +118,7 @@ const MfaCard = () => {
         {status && (
           <span
             className={`rounded-full px-4 py-1.5 text-sm font-bold ${
-              status.enabled
-                ? "bg-accent text-paper"
-                : "bg-panel-2 text-zinc-300"
+              status.enabled ? "bg-accent text-white" : "bg-mist text-ink-soft"
             }`}
           >
             {status.enabled ? "Activada" : "Desactivada"}
@@ -129,23 +127,23 @@ const MfaCard = () => {
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mt-4 rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
           {error}
         </div>
       )}
 
       {recoveryCodes && (
-        <div className="mt-6 rounded-2xl bg-ground p-5">
-          <p className="font-bold text-paper">
+        <div className="mt-6 rounded-2xl bg-mist p-5">
+          <p className="font-bold text-ink">
             Guardá tus códigos de recuperación
           </p>
-          <p className="mt-1 text-sm text-zinc-300">
+          <p className="mt-1 text-sm text-ink-soft">
             Si perdés el teléfono, cada código sirve una sola vez para entrar.
             No los vamos a mostrar de nuevo.
           </p>
-          <ul className="mt-4 grid grid-cols-2 gap-2 font-mono text-sm text-paper sm:grid-cols-5">
+          <ul className="mt-4 grid grid-cols-2 gap-2 font-mono text-sm text-ink sm:grid-cols-5">
             {recoveryCodes.map((item) => (
-              <li key={item} className="rounded-lg bg-panel-2 px-3 py-2">
+              <li key={item} className="rounded-lg bg-mist px-3 py-2">
                 {item}
               </li>
             ))}
@@ -161,7 +159,7 @@ const MfaCard = () => {
             <button
               type="button"
               onClick={() => setRecoveryCodes(null)}
-              className="rounded-full bg-panel-2 px-6 py-3 text-sm font-bold text-paper"
+              className="rounded-full bg-mist px-6 py-3 text-sm font-bold text-ink"
             >
               Ya los guardé
             </button>
@@ -194,14 +192,14 @@ const MfaCard = () => {
           />
 
           <div className="space-y-4">
-            <ol className="list-decimal space-y-1 pl-5 text-sm text-zinc-300">
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-soft">
               <li>Abrí tu app de autenticación y escaneá el código QR.</li>
               <li>Escribí acá el código de 6 dígitos que te muestra.</li>
             </ol>
 
-            <p className="text-[13px] text-zinc-400">
+            <p className="text-[13px] text-ink-soft">
               ¿No podés escanear? Ingresá esta clave a mano:{" "}
-              <span className="select-all font-mono text-paper">
+              <span className="select-all font-mono text-ink">
                 {setup.secret}
               </span>
             </p>
@@ -224,7 +222,7 @@ const MfaCard = () => {
               <button
                 type="button"
                 onClick={() => setSetup(null)}
-                className="rounded-full bg-panel-2 px-6 py-3 text-sm font-bold text-paper"
+                className="rounded-full bg-mist px-6 py-3 text-sm font-bold text-ink"
               >
                 Cancelar
               </button>
@@ -235,7 +233,7 @@ const MfaCard = () => {
 
       {status?.enabled && !recoveryCodes && (
         <div className="mt-6">
-          <p className="text-sm text-zinc-300">
+          <p className="text-sm text-ink-soft">
             Te quedan {status.recoveryCodesLeft} códigos de recuperación.
           </p>
 
@@ -243,7 +241,7 @@ const MfaCard = () => {
             <button
               type="button"
               onClick={() => setDisabling(true)}
-              className="mt-4 rounded-full bg-panel-2 px-6 py-3 text-sm font-bold text-paper hover:bg-white/10"
+              className="mt-4 rounded-full bg-mist px-6 py-3 text-sm font-bold text-ink hover:bg-sun"
             >
               Desactivar
             </button>
@@ -272,7 +270,7 @@ const MfaCard = () => {
                 <button
                   type="button"
                   onClick={() => setDisabling(false)}
-                  className="rounded-full bg-panel-2 px-6 py-3 text-sm font-bold text-paper"
+                  className="rounded-full bg-mist px-6 py-3 text-sm font-bold text-ink"
                 >
                   Cancelar
                 </button>
@@ -320,8 +318,8 @@ const PasswordCard = () => {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-2xl text-paper">Cambiar contraseña</h2>
-      <p className="mt-2 text-sm text-zinc-300">
+      <h2 className="text-2xl text-ink">Cambiar contraseña</h2>
+      <p className="mt-2 text-sm text-ink-soft">
         Mínimo 8 caracteres, con letras y números.
       </p>
 
@@ -355,7 +353,7 @@ const PasswordCard = () => {
         />
 
         {error && (
-          <div className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
             {error}
           </div>
         )}
@@ -372,12 +370,13 @@ const SecuritySettings = () => {
   useDocumentTitle("Seguridad");
 
   return (
-    <main className="mx-auto min-h-dvh max-w-4xl px-4 py-8 text-paper sm:px-6">
+    <main className="mx-auto min-h-dvh max-w-4xl px-4 py-8 text-ink sm:px-6">
       <PageBanner
         title="Seguridad"
         subtitle="Protegé tu cuenta con una verificación extra y mantené tu contraseña al día."
         kanji="守"
         image="/art/red-fuji.jpg"
+        kanji="守"
       />
 
       <div className="space-y-6">

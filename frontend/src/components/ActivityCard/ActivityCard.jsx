@@ -24,7 +24,7 @@ const ActivityCard = ({ item, index = 0 }) => {
   return (
     <article
       style={{ "--i": Math.min(index, 9) }}
-      className="stagger-item flex items-center gap-3 rounded-2xl bg-panel p-3"
+      className="stagger-item flex items-center gap-3 rounded-2xl bg-white p-3 border-[3px] border-ink"
     >
       {item.posterImageUrl ? (
         <img
@@ -35,23 +35,23 @@ const ActivityCard = ({ item, index = 0 }) => {
           className="h-16 w-11 shrink-0 rounded-lg object-cover"
         />
       ) : (
-        <div className="kanji flex h-16 w-11 shrink-0 items-center justify-center rounded-lg bg-panel-2 text-xl text-zinc-600">
+        <div className="kanji flex h-16 w-11 shrink-0 items-center justify-center rounded-lg bg-mist text-xl text-ink/40">
           夢
         </div>
       )}
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-zinc-300">
+        <p className="text-sm text-ink-soft">
           <Link
             to={`/profile/${item.userName}`}
-            className="font-bold text-paper hover:text-accent-soft"
+            className="font-bold text-ink hover:text-accent"
           >
             {item.userName}
           </Link>{" "}
           {describe(item.type, isManga)}{" "}
-          <span className="font-bold text-paper">{item.titleName}</span>
+          <span className="font-bold text-ink">{item.titleName}</span>
         </p>
-        <p className="mt-1 text-[13px] text-zinc-500">
+        <p className="mt-1 text-[13px] text-ink-soft">
           {formatRelativeTime(item.createdAt)}
         </p>
       </div>
@@ -59,10 +59,10 @@ const ActivityCard = ({ item, index = 0 }) => {
       <span
         className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-bold ${
           item.type === "completed"
-            ? "bg-paper text-ground"
+            ? "bg-ink text-white"
             : item.type === "started"
-              ? "bg-accent text-paper"
-              : "bg-panel-2 text-zinc-300"
+              ? "bg-accent text-white"
+              : "bg-mist text-ink-soft"
         }`}
       >
         {badge(item.type, isManga)}

@@ -49,14 +49,14 @@ export const ToastProvider = ({ children }) => {
           <div
             key={item.id}
             role="status"
-            className={`pointer-events-auto flex items-center gap-3 rounded-full bg-paper py-2 pl-2 pr-5 text-sm font-bold text-ground ${
+            className={`pointer-events-auto flex items-center gap-3 rounded-full bg-ink py-2 pl-2 pr-5 text-sm font-bold text-white ${
               item.leaving ? "toast-out" : "toast-in"
             }`}
           >
             <span
               aria-hidden="true"
-              className={`kanji flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-paper ${
-                item.kind === "error" ? "bg-ground" : "bg-accent"
+              className={`kanji flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none ${
+                item.kind === "error" ? "bg-white text-ink" : "bg-sun text-ink"
               }`}
             >
               {item.kind === "error" ? "!" : "夢"}

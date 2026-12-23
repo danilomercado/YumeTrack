@@ -1,34 +1,34 @@
 import { Link } from "react-router-dom";
 import { Sun, Torii } from "../Art/Art";
+import Logo from "../Logo/Logo";
 import { useAuth } from "../../context/AuthContext";
 
 const linkClass =
-  "inline-block text-sm text-zinc-400 transition hover:translate-x-1 hover:text-paper";
+  "inline-block text-sm text-ink transition hover:translate-x-1 hover:text-ink";
 
 const Footer = () => {
   const { isAuthenticated, user } = useAuth();
 
   return (
-    <footer className="relative mt-16 overflow-hidden bg-panel">
+    <footer className="relative mt-16 overflow-hidden border-t-[8px] border-ink bg-sun">
       <div
         aria-hidden="true"
-        className="relative h-44 overflow-hidden bg-ground sm:h-60"
+        className="relative h-44 overflow-hidden border-b-[5px] border-ink bg-white sm:h-60"
       >
         <img
           src="/art/great-wave.jpg"
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-50 grayscale contrast-125 [mask-image:linear-gradient(to_bottom,transparent,black_45%)]"
+          className="absolute inset-0 h-full w-full object-cover grayscale contrast-150"
         />
         <Sun className="sun-rise absolute right-[16%] top-6 h-24 sm:h-36" />
-        <Torii className="absolute bottom-0 right-[11%] h-24 text-paper sm:h-36" />
-        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-accent" />
+        <Torii className="absolute bottom-0 right-[11%] h-24 text-ink sm:h-36" />
       </div>
 
       <span
         aria-hidden="true"
-        className="kanji float pointer-events-none absolute -bottom-10 right-4 select-none text-[16rem] leading-none text-white/[0.04]"
+        className="kanji float pointer-events-none absolute -bottom-10 right-4 select-none text-[16rem] leading-none text-ink/[0.07]"
       >
         夢
       </span>
@@ -38,21 +38,21 @@ const Footer = () => {
           <Link to="/" className="group inline-flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="kanji flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-2xl leading-none text-paper transition duration-200 group-hover:-rotate-6"
+              className="kanji flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-2xl leading-none text-white transition duration-200 group-hover:-rotate-6"
             >
               夢
             </span>
-            <span className="font-display text-xl text-paper">YumeTrack</span>
+            <Logo className="text-2xl" />
           </Link>
 
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-400">
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink">
             Llevá la cuenta de tu anime y manga, y compartí reseñas con otros
             fans.
           </p>
         </div>
 
         <nav aria-label="Explorar" className="flex flex-col gap-2">
-          <p className="mb-1 text-sm font-bold text-paper">Explorar</p>
+          <p className="mb-1 text-sm font-bold text-ink">Explorar</p>
           <Link to="/" className={linkClass}>
             Inicio
           </Link>
@@ -70,7 +70,7 @@ const Footer = () => {
         </nav>
 
         <nav aria-label="Tu cuenta" className="flex flex-col gap-2">
-          <p className="mb-1 text-sm font-bold text-paper">Tu cuenta</p>
+          <p className="mb-1 text-sm font-bold text-ink">Tu cuenta</p>
           {isAuthenticated ? (
             <>
               <Link to="/my-list" className={linkClass}>
@@ -104,7 +104,7 @@ const Footer = () => {
         </nav>
       </div>
 
-      <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pb-8 text-[13px] text-zinc-500 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pb-8 text-[13px] text-ink sm:px-6 lg:px-8">
         <p>© {new Date().getFullYear()} YumeTrack</p>
         <p>
           Datos de anime y manga: Kitsu · Estampas de Hokusai y Utamaro (dominio

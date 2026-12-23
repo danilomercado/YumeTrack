@@ -109,7 +109,7 @@ const AvatarPicker = ({
           aria-pressed={isSelected}
           aria-label={label}
           className={`block w-full rounded-full p-0.5 transition-colors duration-200 ${
-            isSelected ? "bg-accent" : "bg-transparent hover:bg-white/20"
+            isSelected ? "bg-accent" : "bg-transparent hover:bg-ink/20"
           }`}
         >
           <img
@@ -121,7 +121,7 @@ const AvatarPicker = ({
             className="aspect-square w-full rounded-full object-cover object-top"
           />
         </button>
-        <p className="mt-1 line-clamp-1 text-center text-[12px] text-zinc-400">
+        <p className="mt-1 line-clamp-1 text-center text-[12px] text-ink-soft">
           {label}
         </p>
       </li>
@@ -129,12 +129,12 @@ const AvatarPicker = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/70 p-0 sm:items-center sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Elegir foto de perfil"
-        className="flex max-h-[88dvh] w-full max-w-2xl flex-col rounded-t-3xl bg-panel sm:rounded-3xl"
+        className="flex max-h-[88dvh] w-full max-w-2xl flex-col rounded-t-3xl bg-white sm:rounded-3xl border-[3px] border-ink"
       >
         <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
@@ -143,7 +143,7 @@ const AvatarPicker = ({
                 type="button"
                 onClick={backToTitles}
                 aria-label="Volver a los títulos"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-panel-2 text-paper hover:bg-white/10"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mist text-ink hover:bg-sun"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -157,7 +157,7 @@ const AvatarPicker = ({
                 </svg>
               </button>
             )}
-            <h2 className="truncate text-xl text-paper">
+            <h2 className="truncate text-xl text-ink">
               {selectedTitle ? selectedTitle.title : "Elegí tu foto de perfil"}
             </h2>
           </div>
@@ -167,7 +167,7 @@ const AvatarPicker = ({
             onClick={onClose}
             disabled={isSaving}
             aria-label="Cerrar"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-panel-2 text-paper hover:bg-white/10 disabled:opacity-50"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mist text-ink hover:bg-sun disabled:opacity-50"
           >
             <svg
               viewBox="0 0 24 24"
@@ -191,10 +191,10 @@ const AvatarPicker = ({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscá un anime o manga..."
                 aria-label="Buscar anime o manga"
-                className="w-full rounded-xl bg-panel-2 px-4 py-3 text-sm text-paper"
+                className="w-full rounded-xl bg-mist px-4 py-3 text-sm text-ink"
               />
 
-              <p className="mb-3 mt-4 text-sm text-zinc-400">
+              <p className="mb-3 mt-4 text-sm text-ink-soft">
                 {query.trim().length >= 2
                   ? "Resultados"
                   : "Populares de la temporada. Tocá uno para ver su portada y sus personajes."}
@@ -205,12 +205,12 @@ const AvatarPicker = ({
                   {Array.from({ length: 10 }).map((_, index) => (
                     <div
                       key={index}
-                      className="aspect-[2/3] animate-pulse rounded-xl bg-panel-2"
+                      className="aspect-[2/3] animate-pulse rounded-xl bg-mist"
                     />
                   ))}
                 </div>
               ) : titles.length === 0 ? (
-                <p className="rounded-xl bg-panel-2 px-4 py-3 text-sm text-zinc-400">
+                <p className="rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft">
                   No encontramos títulos con esa búsqueda.
                 </p>
               ) : (
@@ -222,7 +222,7 @@ const AvatarPicker = ({
                         onClick={() => chooseTitle(title)}
                         className="poster-card block w-full text-left"
                       >
-                        <div className="poster aspect-[2/3] bg-panel-2">
+                        <div className="poster aspect-[2/3] bg-mist">
                           {posterOf(title) && (
                             <img
                               src={posterOf(title)}
@@ -233,7 +233,7 @@ const AvatarPicker = ({
                             />
                           )}
                         </div>
-                        <p className="poster-title mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug text-paper transition-colors duration-200">
+                        <p className="poster-title mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug text-ink transition-colors duration-200">
                           {title.title}
                         </p>
                       </button>
@@ -244,7 +244,7 @@ const AvatarPicker = ({
             </>
           ) : (
             <>
-              <p className="mb-3 text-sm text-zinc-400">
+              <p className="mb-3 text-sm text-ink-soft">
                 Elegí la portada o la cara de un personaje.
               </p>
 
@@ -260,13 +260,13 @@ const AvatarPicker = ({
               </ul>
 
               {loadingCharacters && (
-                <p className="mt-4 text-sm text-zinc-400">
+                <p className="mt-4 text-sm text-ink-soft">
                   Cargando personajes...
                 </p>
               )}
 
               {!loadingCharacters && characters.length === 0 && (
-                <p className="mt-4 text-sm text-zinc-400">
+                <p className="mt-4 text-sm text-ink-soft">
                   Este título no tiene personajes cargados.
                 </p>
               )}
@@ -279,7 +279,7 @@ const AvatarPicker = ({
             type="button"
             onClick={() => onSelect(null)}
             disabled={isSaving || !currentAvatar}
-            className="rounded-xl px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl px-3 py-2 text-sm text-ink-soft hover:bg-sun disabled:cursor-not-allowed disabled:opacity-40"
           >
             Quitar foto
           </button>
@@ -288,7 +288,7 @@ const AvatarPicker = ({
             type="button"
             onClick={() => onSelect(candidate)}
             disabled={isSaving || !candidate}
-            className="rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-paper hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSaving ? "Guardando..." : "Usar esta foto"}
           </button>

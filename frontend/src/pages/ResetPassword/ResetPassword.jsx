@@ -48,12 +48,12 @@ const ResetPassword = () => {
       altText="¿El enlace venció?"
       altLabel="Pedir otro"
       altTo="/forgot-password"
-      characters={["/characters/gojo.webp", "/characters/itachi.webp"]}
+      characters={["/characters/bruja.webp", "/characters/gato.webp"]}
     >
       {!email || !token ? (
-        <div className="mt-6 rounded-2xl bg-panel-2 p-5 text-sm text-zinc-200">
+        <div className="mt-6 rounded-2xl bg-mist p-5 text-sm text-ink">
           Este enlace no es válido.{" "}
-          <Link to="/forgot-password" className="font-bold text-accent-soft">
+          <Link to="/forgot-password" className="font-bold text-accent">
             Pedí uno nuevo
           </Link>
           .
@@ -62,7 +62,7 @@ const ResetPassword = () => {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label
-              className="mb-2 block text-sm text-zinc-300"
+              className="mb-2 block text-sm text-ink-soft"
               htmlFor="password"
             >
               Contraseña nueva
@@ -73,13 +73,13 @@ const ResetPassword = () => {
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-xl bg-ground px-4 py-3 text-paper"
+              className="w-full rounded-xl bg-white px-4 py-3 text-ink"
             />
           </div>
 
           <div>
             <label
-              className="mb-2 block text-sm text-zinc-300"
+              className="mb-2 block text-sm text-ink-soft"
               htmlFor="confirm"
             >
               Repetila
@@ -90,12 +90,12 @@ const ResetPassword = () => {
               autoComplete="new-password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
-              className="w-full rounded-xl bg-ground px-4 py-3 text-paper"
+              className="w-full rounded-xl bg-white px-4 py-3 text-ink"
             />
           </div>
 
           {errorMessage && (
-            <div className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
               {errorMessage}
             </div>
           )}
@@ -103,7 +103,7 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-paper disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? "Guardando..." : "Cambiar contraseña"}
           </button>

@@ -2,17 +2,17 @@ import { useEffect, useState } from "react";
 import { getProfileStatsRequest } from "../../services/socialService";
 
 const SEGMENTS = [
-  ["completed", "Completados", "bg-paper"],
+  ["completed", "Completados", "bg-ink"],
   ["watching", "En curso", "bg-accent"],
-  ["planned", "Pendientes", "bg-zinc-500"],
-  ["onHold", "En pausa", "bg-zinc-700"],
-  ["dropped", "Abandonados", "bg-zinc-800"],
+  ["planned", "Pendientes", "bg-sun"],
+  ["onHold", "En pausa", "bg-sakura"],
+  ["dropped", "Abandonados", "bg-ink/30"],
 ];
 
 const Figure = ({ label, value }) => (
-  <div className="rounded-2xl bg-panel-2 p-4">
-    <p className="font-display text-3xl text-paper">{value}</p>
-    <p className="mt-1 text-[13px] text-zinc-400">{label}</p>
+  <div className="rounded-2xl bg-mist p-4">
+    <p className="font-display text-3xl text-ink">{value}</p>
+    <p className="mt-1 text-[13px] text-ink-soft">{label}</p>
   </div>
 );
 
@@ -39,8 +39,8 @@ const ProfileStats = ({ username }) => {
   if (!stats || stats.total === 0) return null;
 
   return (
-    <section className="rise-in mt-8 rounded-2xl bg-panel p-6">
-      <h2 className="text-2xl text-paper">En números</h2>
+    <section className="rise-in mt-8 rounded-2xl bg-white p-6 border-[3px] border-ink">
+      <h2 className="text-2xl text-ink">En números</h2>
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Figure label="Títulos" value={stats.total} />
@@ -53,7 +53,7 @@ const ProfileStats = ({ username }) => {
       </div>
 
       <div
-        className="mt-6 flex h-3 overflow-hidden rounded-full bg-ground"
+        className="mt-6 flex h-3 overflow-hidden rounded-full bg-mist"
         role="img"
         aria-label="Estado de la lista"
       >
@@ -69,7 +69,7 @@ const ProfileStats = ({ username }) => {
         )}
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-zinc-300">
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-ink-soft">
         {SEGMENTS.filter(([key]) => stats[key] > 0).map(
           ([key, label, tone]) => (
             <li key={key} className="flex items-center gap-2">
@@ -80,7 +80,7 @@ const ProfileStats = ({ username }) => {
         )}
       </ul>
 
-      <p className="mt-4 text-[13px] text-zinc-400">
+      <p className="mt-4 text-[13px] text-ink-soft">
         {stats.anime} anime · {stats.manga} manga
       </p>
     </section>

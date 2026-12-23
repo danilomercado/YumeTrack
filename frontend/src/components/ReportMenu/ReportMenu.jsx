@@ -106,7 +106,7 @@ const ReportMenu = ({
   };
 
   const itemClass =
-    "block w-full rounded-xl px-3 py-2 text-left text-sm text-zinc-200 hover:bg-white/10";
+    "block w-full rounded-xl px-3 py-2 text-left text-sm text-ink hover:bg-sun";
 
   return (
     <div
@@ -124,16 +124,16 @@ const ReportMenu = ({
           setOpen((value) => !value);
           setConfirmBlock(false);
         }}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-zinc-400 hover:bg-white/10 hover:text-paper"
+        className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-ink-soft hover:bg-sun hover:text-ink"
       >
         <span aria-hidden="true">⋯</span>
       </button>
 
       {open && (
-        <div className="pop-in pop-in-origin-tr absolute right-0 top-9 z-30 w-56 rounded-2xl bg-panel-2 p-2">
+        <div className="pop-in pop-in-origin-tr absolute right-0 top-9 z-30 w-56 rounded-2xl bg-mist p-2">
           {confirmBlock ? (
             <div className="p-2">
-              <p className="text-sm text-zinc-200">
+              <p className="text-sm text-ink">
                 ¿Bloquear a {userName}? No van a ver el contenido del otro y se
                 corta el seguimiento.
               </p>
@@ -142,14 +142,14 @@ const ReportMenu = ({
                   type="button"
                   disabled={busy}
                   onClick={block}
-                  className="rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-paper disabled:opacity-60"
+                  className="rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-white disabled:opacity-60"
                 >
                   Bloquear
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmBlock(false)}
-                  className="rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-paper"
+                  className="rounded-full bg-ink/10 px-4 py-1.5 text-sm font-bold text-ink"
                 >
                   Cancelar
                 </button>
@@ -184,7 +184,7 @@ const ReportMenu = ({
       {reporting &&
         createPortal(
           <div
-            className="fade-in fixed inset-0 z-[110] flex items-end justify-center bg-black/75 sm:items-center sm:p-4"
+            className="fade-in fixed inset-0 z-[110] flex items-end justify-center bg-ink/75 sm:items-center sm:p-4"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setReporting(false);
             }}
@@ -195,10 +195,10 @@ const ReportMenu = ({
               aria-modal="true"
               aria-label="Denunciar"
               onSubmit={submitReport}
-              className="pop-in w-full max-w-md rounded-t-[2rem] bg-panel p-6 sm:rounded-[2rem]"
+              className="pop-in w-full max-w-md rounded-t-[2rem] bg-white p-6 sm:rounded-[2rem] border-[3px] border-ink"
             >
-              <h3 className="text-xl text-paper">Denunciar</h3>
-              <p className="mt-1 text-sm text-zinc-400">
+              <h3 className="text-xl text-ink">Denunciar</h3>
+              <p className="mt-1 text-sm text-ink-soft">
                 Elegí el motivo. Lo revisamos y el otro usuario no se entera de
                 quién avisó.
               </p>
@@ -209,8 +209,8 @@ const ReportMenu = ({
                     key={value}
                     className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm ${
                       reason === value
-                        ? "bg-accent text-paper"
-                        : "bg-panel-2 text-zinc-200 hover:bg-white/10"
+                        ? "bg-accent text-white"
+                        : "bg-mist text-ink hover:bg-sun"
                     }`}
                   >
                     <input
@@ -233,21 +233,21 @@ const ReportMenu = ({
                 rows={3}
                 placeholder="Detalles (opcional)"
                 aria-label="Detalles de la denuncia"
-                className="mt-4 w-full rounded-xl bg-ground px-4 py-3 text-sm text-paper"
+                className="mt-4 w-full rounded-xl bg-white px-4 py-3 text-sm text-ink"
               />
 
               <div className="mt-4 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setReporting(false)}
-                  className="rounded-full bg-panel-2 px-5 py-2.5 text-sm font-bold text-paper"
+                  className="rounded-full bg-mist px-5 py-2.5 text-sm font-bold text-ink"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-paper disabled:opacity-60"
+                  className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
                 >
                   {busy ? "Enviando..." : "Enviar denuncia"}
                 </button>

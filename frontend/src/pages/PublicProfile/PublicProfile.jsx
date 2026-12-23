@@ -134,10 +134,10 @@ const PublicProfile = () => {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 text-paper">
-        <div className="animate-pulse rounded-2xl bg-panel p-8">
-          <div className="mb-3 h-4 w-36 rounded bg-white/10" />
-          <div className="h-3 w-24 rounded bg-white/10" />
+      <main className="mx-auto max-w-6xl px-4 py-10 text-ink">
+        <div className="animate-pulse rounded-2xl bg-mist p-8">
+          <div className="mb-3 h-4 w-36 rounded bg-ink/10" />
+          <div className="h-3 w-24 rounded bg-ink/10" />
         </div>
       </main>
     );
@@ -145,8 +145,8 @@ const PublicProfile = () => {
 
   if (!profile) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 text-paper">
-        <div className="rounded-2xl bg-panel p-8">
+      <main className="mx-auto max-w-6xl px-4 py-10 text-ink">
+        <div className="rounded-2xl bg-white p-8 border-[3px] border-ink">
           {errorMessage || "Usuario no encontrado."}
         </div>
       </main>
@@ -154,14 +154,14 @@ const PublicProfile = () => {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 text-paper">
+    <main className="mx-auto max-w-6xl px-4 py-10 text-ink">
       {errorMessage && (
-        <div className="mb-6 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mb-6 rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
           {errorMessage}
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl bg-panel">
+      <section className="overflow-hidden rounded-2xl bg-white border-[3px] border-ink">
         <div className="h-28 bg-accent/25" />
         <div className="relative px-6 pb-8">
           <div className="-mt-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -178,7 +178,7 @@ const PublicProfile = () => {
                   {profile.userName}
                 </h1>
 
-                <p className="mt-1 text-sm text-zinc-400">
+                <p className="mt-1 text-sm text-ink-soft">
                   {safeCreatedAt
                     ? `Miembro desde ${safeCreatedAt.toLocaleDateString()}`
                     : "Miembro de YumeTrack"}
@@ -215,7 +215,7 @@ const PublicProfile = () => {
                   type="button"
                   onClick={handleMessage}
                   disabled={messageLoading}
-                  className="rounded-xl bg-panel-2 px-4 py-2 text-sm font-semibold text-paper transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl bg-mist px-4 py-2 text-sm font-semibold text-ink transition hover:bg-sun disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {messageLoading ? "Abriendo..." : "Mensaje"}
                 </button>
@@ -228,8 +228,8 @@ const PublicProfile = () => {
                   disabled={followLoading}
                   className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
                     profile.isFollowing
-                      ? "  bg-panel-2 text-paper hover:bg-white/10"
-                      : "bg-accent   text-paper hover:opacity-90"
+                      ? "  bg-mist text-ink hover:bg-sun"
+                      : "bg-accent   text-white hover:opacity-90"
                   } disabled:cursor-not-allowed disabled:opacity-60`}
                 >
                   {followLoading
@@ -242,7 +242,7 @@ const PublicProfile = () => {
             </div>
           </div>
 
-          <div className="mt-6 max-w-2xl rounded-2xl bg-panel-2 px-4 py-3 text-sm text-zinc-300">
+          <div className="mt-6 max-w-2xl rounded-2xl bg-mist px-4 py-3 text-sm text-ink-soft">
             {profile.bio?.trim()
               ? profile.bio
               : "Lista pública de anime y manga con puntuaciones, favoritos y reviews."}
@@ -258,7 +258,7 @@ const PublicProfile = () => {
             <div>
               <h2 className="mt-1 text-2xl">Favoritos</h2>
             </div>
-            <span className="text-sm text-zinc-400">
+            <span className="text-sm text-ink-soft">
               {favoriteTitles.length} destacados
             </span>
           </div>
@@ -267,7 +267,7 @@ const PublicProfile = () => {
             {favoriteTitles.map((title) => (
               <article
                 key={title.id}
-                className="overflow-hidden rounded-2xl bg-panel"
+                className="overflow-hidden rounded-2xl bg-white border-[3px] border-ink"
               >
                 <div className="relative">
                   <img
@@ -275,11 +275,11 @@ const PublicProfile = () => {
                     alt={title.canonicalTitle}
                     className="h-60 w-full object-cover"
                   />
-                  <div className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-[13px] font-bold text-black">
+                  <div className="absolute left-3 top-3 rounded-full bg-sun px-3 py-1 text-[13px] font-bold text-ink">
                     ★ Favorito
                   </div>
                   {title.score !== null && title.score !== undefined && (
-                    <div className="absolute right-3 top-3 rounded-full bg-black/75 px-3 py-1 text-[13px] font-bold text-gold ★">
+                    <div className="absolute right-3 top-3 rounded-full bg-ink/75 px-3 py-1 text-[13px] font-bold text-white ★">
                       {title.score}/10{" "}
                     </div>
                   )}{" "}
@@ -295,7 +295,7 @@ const PublicProfile = () => {
                   </div>
 
                   {title.notes && (
-                    <p className="line-clamp-3 text-sm text-zinc-400">
+                    <p className="line-clamp-3 text-sm text-ink-soft">
                       {title.notes}
                     </p>
                   )}
@@ -311,13 +311,13 @@ const PublicProfile = () => {
           <div>
             <h2 className="mt-1 text-2xl">Lista pública</h2>
           </div>
-          <span className="text-sm text-zinc-400">
+          <span className="text-sm text-ink-soft">
             {profile.titles?.length || 0} resultados
           </span>
         </div>
 
         {profile.titles?.length === 0 ? (
-          <div className="rounded-2xl bg-panel p-6 text-zinc-400">
+          <div className="rounded-2xl bg-white p-6 text-ink-soft border-[3px] border-ink">
             Este usuario todavía no tiene títulos en su lista pública.
           </div>
         ) : (
@@ -325,7 +325,7 @@ const PublicProfile = () => {
             {profile.titles.map((title) => (
               <article
                 key={title.id}
-                className="overflow-hidden rounded-2xl bg-panel transition hover:-translate-y-1"
+                className="overflow-hidden rounded-2xl bg-white transition hover:-translate-y-1 border-[3px] border-ink"
               >
                 <img
                   src={title.posterImageUrl}
@@ -339,7 +339,7 @@ const PublicProfile = () => {
                     </h3>
 
                     {title.score !== null && title.score !== undefined && (
-                      <div className="shrink-0 rounded-xl bg-gold/15 px-2.5 py-1 text-sm font-bold text-gold">
+                      <div className="shrink-0 rounded-xl bg-sun px-2.5 py-1 text-sm font-bold text-ink">
                         ★ {title.score}
                       </div>
                     )}
@@ -351,19 +351,19 @@ const PublicProfile = () => {
                     {title.isFavorite && <Badge strong>Favorito</Badge>}
                   </div>
 
-                  <div className="text-sm text-zinc-400">
+                  <div className="text-sm text-ink-soft">
                     <p>
                       Progreso:{""}
-                      <span className="font-medium text-zinc-200">
+                      <span className="font-medium text-ink">
                         {title.progress ?? 0}
                       </span>
                     </p>
                   </div>
 
                   {title.notes && (
-                    <div className="rounded-xl bg-ground p-3">
-                      <p className="mb-1 text-[13px] text-zinc-500">Review</p>
-                      <p className="line-clamp-4 text-sm text-zinc-300">
+                    <div className="rounded-xl bg-mist p-3">
+                      <p className="mb-1 text-[13px] text-ink-soft">Review</p>
+                      <p className="line-clamp-4 text-sm text-ink-soft">
                         {title.notes}
                       </p>
                     </div>
@@ -379,16 +379,16 @@ const PublicProfile = () => {
 };
 
 const ProfileStat = ({ label, value }) => (
-  <div className="min-w-[120px] rounded-2xl bg-ground px-4 py-3">
-    <p className="text-2xl font-black text-paper">{value}</p>
-    <p className="text-[13px] text-zinc-400">{label}</p>
+  <div className="min-w-[120px] rounded-2xl bg-mist px-4 py-3">
+    <p className="text-2xl font-black text-ink">{value}</p>
+    <p className="text-[13px] text-ink-soft">{label}</p>
   </div>
 );
 
 const Badge = ({ children, strong = false }) => (
   <span
     className={`rounded-full px-2.5 py-1 ${
-      strong ? "bg-accent/20 text-accent-soft" : "bg-panel-2 text-zinc-300"
+      strong ? "bg-accent/20 text-accent" : "bg-mist text-ink-soft"
     }`}
   >
     {children}

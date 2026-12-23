@@ -60,19 +60,19 @@ const ReviewDetail = () => {
 
   if (loading) {
     return (
-      <main className="min-h-dvh text-paper">
+      <main className="min-h-dvh text-ink">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="animate-pulse rounded-2xl bg-panel p-6">
-            <div className="mb-6 h-4 w-28 rounded bg-white/10" />
+          <div className="animate-pulse rounded-2xl bg-mist p-6">
+            <div className="mb-6 h-4 w-28 rounded bg-ink/10" />
             <div className="flex gap-5">
-              <div className="h-40 w-28 rounded-2xl bg-white/10" />
+              <div className="h-40 w-28 rounded-2xl bg-ink/10" />
               <div className="flex-1 space-y-3">
-                <div className="h-5 w-48 rounded bg-white/10" />
-                <div className="h-4 w-24 rounded bg-white/10" />
-                <div className="h-4 w-32 rounded bg-white/10" />
-                <div className="mt-6 h-4 w-full rounded bg-white/10" />
-                <div className="h-4 w-11/12 rounded bg-white/10" />
-                <div className="h-4 w-10/12 rounded bg-white/10" />
+                <div className="h-5 w-48 rounded bg-ink/10" />
+                <div className="h-4 w-24 rounded bg-ink/10" />
+                <div className="h-4 w-32 rounded bg-ink/10" />
+                <div className="mt-6 h-4 w-full rounded bg-ink/10" />
+                <div className="h-4 w-11/12 rounded bg-ink/10" />
+                <div className="h-4 w-10/12 rounded bg-ink/10" />
               </div>
             </div>
           </div>
@@ -83,9 +83,9 @@ const ReviewDetail = () => {
 
   if (!data) {
     return (
-      <main className="min-h-dvh text-paper">
+      <main className="min-h-dvh text-ink">
         <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-red-500/10 p-6 text-red-300">
+          <div className="rounded-2xl bg-red-100 p-6 text-red-800">
             No se pudo cargar la reseña.
           </div>
         </div>
@@ -100,23 +100,20 @@ const ReviewDetail = () => {
     data.score !== null && data.score !== undefined ? data.score : null;
 
   return (
-    <main className="min-h-dvh text-paper">
+    <main className="min-h-dvh text-ink">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="mb-5 inline-flex items-center gap-2 rounded-xl bg-panel-2 px-4 py-2 text-sm text-zinc-300 transition hover:bg-white/10 hover:text-paper"
+          className="mb-5 inline-flex items-center gap-2 rounded-xl bg-mist px-4 py-2 text-sm text-ink-soft transition hover:bg-sun hover:text-ink"
         >
           ← Volver
         </button>
 
-        <section className="overflow-hidden rounded-2xl bg-panel">
+        <section className="overflow-hidden rounded-2xl bg-white border-[3px] border-ink">
           <div className="  bg-accent/10 px-6 py-5">
             <div className="flex items-start gap-3">
-              <Link
-                to={`/profile/${userName}`}
-                aria-label={userName}
-              >
+              <Link to={`/profile/${userName}`} aria-label={userName}>
                 <UserAvatar
                   name={userName}
                   src={data.avatarUrl}
@@ -127,17 +124,17 @@ const ReviewDetail = () => {
               <div className="min-w-0 flex-1">
                 <Link
                   to={`/profile/${userName}`}
-                  className="block truncate text-base font-semibold text-paper transition hover:text-accent-soft"
+                  className="block truncate text-base font-semibold text-ink transition hover:text-accent"
                 >
                   {userName}
                 </Link>
 
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-zinc-400">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
                   <span>{formatRelativeTime(data.reviewUpdatedAt)}</span>
 
-                  <span className="h-1 w-1 rounded-full bg-zinc-600" />
+                  <span className="h-1 w-1 rounded-full bg-ink/40" />
 
-                  <span className="rounded-full bg-panel-2 px-2 py-0.5 text-zinc-300">
+                  <span className="rounded-full bg-mist px-2 py-0.5 text-ink-soft">
                     {mediaType}
                   </span>
                 </div>
@@ -154,7 +151,7 @@ const ReviewDetail = () => {
                     className="w-full rounded-2xl object-cover"
                   />
                 ) : (
-                  <div className="flex aspect-[2/3] w-full items-center justify-center rounded-2xl   bg-panel-2 text-sm text-zinc-500">
+                  <div className="flex aspect-[2/3] w-full items-center justify-center rounded-2xl   bg-mist text-sm text-ink-soft">
                     Sin imagen
                   </div>
                 )}
@@ -162,19 +159,19 @@ const ReviewDetail = () => {
 
               <div className="min-w-0 flex-1">
                 <div className="mb-4 flex flex-wrap items-center gap-3">
-                  <h1 className="text-2xl leading-tight text-paper sm:text-3xl">
+                  <h1 className="text-2xl leading-tight text-ink sm:text-3xl">
                     {canonicalTitle}
                   </h1>
 
                   {score !== null && (
-                    <span className="rounded-full bg-gold/15 px-3 py-1 text-sm font-semibold text-gold">
+                    <span className="rounded-full bg-sun px-3 py-1 text-sm font-semibold text-ink">
                       ★ {score}/10
                     </span>
                   )}
                 </div>
 
-                <div className="rounded-2xl bg-ground p-4">
-                  <p className="whitespace-pre-line text-sm leading-7 text-zinc-300 sm:text-[15px]">
+                <div className="rounded-2xl bg-mist p-4">
+                  <p className="whitespace-pre-line text-sm leading-7 text-ink-soft sm:text-[15px]">
                     {data.review}
                   </p>
                 </div>
@@ -185,8 +182,8 @@ const ReviewDetail = () => {
                     onClick={handleLike}
                     className={`inline-flex items-center gap-2 rounded-xl  px-4 py-2 text-sm font-medium transition ${
                       liked
-                        ? " bg-accent/10 text-accent-soft hover:bg-accent/20"
-                        : " bg-panel-2 text-zinc-300  hover:bg-accent/10 hover:text-accent-soft"
+                        ? " bg-accent/10 text-accent hover:bg-accent/20"
+                        : " bg-mist text-ink-soft  hover:bg-accent/10 hover:text-accent"
                     }`}
                   >
                     <svg
@@ -207,13 +204,13 @@ const ReviewDetail = () => {
                     </svg>
 
                     <span>{liked ? "Te gusta" : "Me gusta"}</span>
-                    <span className="text-zinc-400">·</span>
+                    <span className="text-ink-soft">·</span>
                     <span>{likesCount}</span>
                   </button>
 
                   <Link
                     to={`/profile/${userName}`}
-                    className="inline-flex items-center rounded-xl bg-panel-2 px-4 py-2 text-sm text-zinc-300 transition hover:bg-white/10 hover:text-paper"
+                    className="inline-flex items-center rounded-xl bg-mist px-4 py-2 text-sm text-ink-soft transition hover:bg-sun hover:text-ink"
                   >
                     Ver perfil
                   </Link>
@@ -223,8 +220,8 @@ const ReviewDetail = () => {
           </div>
         </section>
 
-        <section className="mt-6 rounded-2xl bg-panel p-6">
-          <h2 className="mb-4 text-lg text-paper">Comentarios</h2>
+        <section className="mt-6 rounded-2xl bg-white p-6 border-[3px] border-ink">
+          <h2 className="mb-4 text-lg text-ink">Comentarios</h2>
 
           <ReviewComments userTitleId={id} />
         </section>

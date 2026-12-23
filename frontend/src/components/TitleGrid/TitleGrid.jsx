@@ -3,7 +3,7 @@ import TitleCard from "../TitleCard/TitleCard";
 const TitleGrid = ({ titles = [], onSelectTitle }) => {
   if (!titles.length) {
     return (
-      <div className="rounded-2xl bg-panel p-6 text-center text-zinc-400">
+      <div className="rounded-2xl bg-white p-6 text-center text-ink-soft border-[3px] border-ink">
         No hay títulos para mostrar.
       </div>
     );

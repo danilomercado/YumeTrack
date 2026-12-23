@@ -4,7 +4,7 @@ const UserAvatar = ({
   src,
   size = "h-11 w-11",
   text = "text-base",
-  tone = "bg-accent text-paper",
+  tone = "bg-accent text-white",
 }) => {
   if (src) {
     return (
@@ -14,7 +14,7 @@ const UserAvatar = ({
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        className={`shrink-0 rounded-full bg-panel-2 object-cover object-top ${size}`}
+        className={`shrink-0 rounded-full bg-mist object-cover object-top ${size}`}
       />
     );
   }

@@ -11,7 +11,7 @@ export const Sun = ({ className = "", tone = "red" }) => (
       cx="50"
       cy="50"
       r="48"
-      className={tone === "red" ? "fill-accent" : "fill-paper"}
+      className={tone === "red" ? "fill-sun" : "fill-white"}
     />
   </svg>
 );

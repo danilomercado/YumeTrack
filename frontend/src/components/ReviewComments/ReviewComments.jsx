@@ -65,13 +65,13 @@ const Comment = ({
           <div className="min-w-0">
             <Link
               to={`/profile/${comment.userName}`}
-              className="text-sm font-semibold text-paper transition hover:text-accent-soft"
+              className="text-sm font-semibold text-ink transition hover:text-accent"
             >
               {comment.userName}
             </Link>
 
             {comment.createdAt && (
-              <span className="ml-2 text-[13px] text-zinc-500">
+              <span className="ml-2 text-[13px] text-ink-soft">
                 {formatRelativeTime(comment.createdAt)}
               </span>
             )}
@@ -93,14 +93,14 @@ const Comment = ({
                 <button
                   type="button"
                   onClick={() => onDelete(comment.id)}
-                  className="text-[13px] text-red-400 hover:text-red-300"
+                  className="text-[13px] text-red-700 hover:text-red-800"
                 >
                   Confirmar
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeletingId(null)}
-                  className="text-[13px] text-zinc-400 hover:text-paper"
+                  className="text-[13px] text-ink-soft hover:text-ink"
                 >
                   Cancelar
                 </button>
@@ -109,14 +109,14 @@ const Comment = ({
               <button
                 type="button"
                 onClick={() => setDeletingId(comment.id)}
-                className="text-[13px] text-red-400 hover:text-red-300"
+                className="text-[13px] text-red-700 hover:text-red-800"
               >
                 Eliminar
               </button>
             ))}
         </div>
 
-        <p className="mt-1 whitespace-pre-line break-words text-sm text-zinc-300">
+        <p className="mt-1 whitespace-pre-line break-words text-sm text-ink-soft">
           {comment.content}
         </p>
 
@@ -129,8 +129,8 @@ const Comment = ({
               aria-pressed={comment.myReaction === reaction.key}
               className={`springy rounded-full px-2.5 py-1 text-[13px] hover:scale-110 ${
                 comment.myReaction === reaction.key
-                  ? "bg-accent text-paper"
-                  : "bg-panel-2 text-zinc-300 hover:bg-white/10"
+                  ? "bg-accent text-white"
+                  : "bg-mist text-ink-soft hover:bg-sun"
               }`}
             >
               {glyphFor(reaction.key)} {reaction.count}
@@ -142,13 +142,13 @@ const Comment = ({
               type="button"
               aria-label="Reaccionar"
               onClick={() => setPickerOpen((value) => !value)}
-              className="rounded-full bg-panel-2 px-2.5 py-1 text-[13px] text-zinc-400 hover:bg-white/10 hover:text-paper"
+              className="rounded-full bg-mist px-2.5 py-1 text-[13px] text-ink-soft hover:bg-sun hover:text-ink"
             >
               ☺ +
             </button>
 
             {pickerOpen && (
-              <div className="pop-in absolute bottom-9 left-0 z-20 flex gap-1 rounded-full bg-panel-2 p-1.5">
+              <div className="pop-in absolute bottom-9 left-0 z-20 flex gap-1 rounded-full bg-mist p-1.5">
                 {REACTIONS.map(([key, glyph]) => (
                   <button
                     key={key}
@@ -158,7 +158,7 @@ const Comment = ({
                       setPickerOpen(false);
                       onReact(comment, key);
                     }}
-                    className="springy flex h-9 w-9 items-center justify-center rounded-full text-lg hover:scale-125 hover:bg-white/10"
+                    className="springy flex h-9 w-9 items-center justify-center rounded-full text-lg hover:scale-125 hover:bg-sun"
                   >
                     {glyph}
                   </button>
@@ -170,7 +170,7 @@ const Comment = ({
           <button
             type="button"
             onClick={() => onReply(comment)}
-            className="rounded-full px-2.5 py-1 text-[13px] text-zinc-400 hover:text-paper"
+            className="rounded-full px-2.5 py-1 text-[13px] text-ink-soft hover:text-ink"
           >
             Responder
           </button>
@@ -297,14 +297,14 @@ const ReviewComments = ({ userTitleId }) => {
   const composer = (
     <div>
       {replyTo && (
-        <p className="mb-2 flex items-center gap-2 text-[13px] text-zinc-400">
+        <p className="mb-2 flex items-center gap-2 text-[13px] text-ink-soft">
           Respondiendo a{" "}
-          <span className="font-bold text-paper">{replyTo.userName}</span>
+          <span className="font-bold text-ink">{replyTo.userName}</span>
           <button
             type="button"
             onClick={() => setReplyTo(null)}
             aria-label="Cancelar respuesta"
-            className="rounded-full px-2 text-zinc-400 hover:bg-white/10 hover:text-paper"
+            className="rounded-full px-2 text-ink-soft hover:bg-sun hover:text-ink"
           >
             ✕
           </button>
@@ -323,14 +323,14 @@ const ReviewComments = ({ userTitleId }) => {
           placeholder={
             replyTo ? "Escribí tu respuesta..." : "Escribí un comentario..."
           }
-          className="min-w-0 flex-1 rounded-xl bg-panel-2 px-4 py-2 text-sm text-paper"
+          className="min-w-0 flex-1 rounded-xl bg-mist px-4 py-2 text-sm text-ink"
           disabled={isSubmitting}
         />
         <button
           type="button"
           onClick={handleCreate}
           disabled={!content.trim() || isSubmitting}
-          className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           Enviar
         </button>
@@ -358,33 +358,30 @@ const ReviewComments = ({ userTitleId }) => {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, index) => (
-            <div
-              key={index}
-              className="animate-pulse rounded-2xl bg-ground p-4"
-            >
+            <div key={index} className="animate-pulse rounded-2xl bg-mist p-4">
               <div className="mb-3 flex items-center gap-3">
-                <div className="h-9 w-9 rounded-full bg-white/10" />
+                <div className="h-9 w-9 rounded-full bg-ink/10" />
                 <div className="space-y-2">
-                  <div className="h-3 w-24 rounded bg-white/10" />
-                  <div className="h-3 w-16 rounded bg-white/10" />
+                  <div className="h-3 w-24 rounded bg-ink/10" />
+                  <div className="h-3 w-16 rounded bg-ink/10" />
                 </div>
               </div>
-              <div className="h-3 w-full rounded bg-white/10" />
+              <div className="h-3 w-full rounded bg-ink/10" />
             </div>
           ))}
         </div>
       ) : roots.length === 0 ? (
-        <div className="rounded-2xl bg-ground p-4 text-sm text-zinc-400">
+        <div className="rounded-2xl bg-mist p-4 text-sm text-ink-soft">
           Todavía no hay comentarios.
         </div>
       ) : (
         <div className="space-y-4">
           {roots.map((root) => (
-            <div key={root.id} className="rounded-2xl bg-ground p-4">
+            <div key={root.id} className="rounded-2xl bg-mist p-4">
               <Comment comment={root} {...shared} />
 
               {repliesOf(root.id).length > 0 && (
-                <div className="ml-4 mt-4 space-y-4 border-l-2 border-white/10 pl-4 sm:ml-12">
+                <div className="ml-4 mt-4 space-y-4 border-l-2 border-ink pl-4 sm:ml-12">
                   {repliesOf(root.id).map((reply) => (
                     <Comment
                       key={reply.id}

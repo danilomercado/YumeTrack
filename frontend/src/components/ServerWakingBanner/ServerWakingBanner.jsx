@@ -15,7 +15,7 @@ const ServerWakingBanner = () => {
   return (
     <div
       role="status"
-      className="bg-accent/10 px-4 py-2 text-center text-[13px] text-accent-soft"
+      className="bg-sakura px-4 py-2 text-center text-[13px] font-bold text-ink"
     >
       Despertando el servidor… el hosting gratuito puede tardar hasta 30
       segundos en responder la primera vez.

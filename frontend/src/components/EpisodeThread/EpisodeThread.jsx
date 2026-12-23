@@ -90,7 +90,7 @@ const EpisodeThread = ({ kitsuId, mediaType, total, onNavigate }) => {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-lg text-paper">Comentarios por {unit}</h3>
+        <h3 className="text-lg text-ink">Comentarios por {unit}</h3>
 
         <div className="flex items-center gap-2">
           <button
@@ -98,12 +98,12 @@ const EpisodeThread = ({ kitsuId, mediaType, total, onNavigate }) => {
             aria-label={`${unit} anterior`}
             disabled={episode <= 1}
             onClick={() => goTo(episode - 1)}
-            className="h-9 w-9 rounded-full bg-panel-2 text-paper hover:bg-white/10 disabled:opacity-40"
+            className="h-9 w-9 rounded-full bg-mist text-ink hover:bg-sun disabled:opacity-40"
           >
             ‹
           </button>
 
-          <label className="flex items-center gap-2 text-sm text-zinc-300">
+          <label className="flex items-center gap-2 text-sm text-ink-soft">
             <span className="capitalize">{unit}</span>
             <input
               type="number"
@@ -112,9 +112,9 @@ const EpisodeThread = ({ kitsuId, mediaType, total, onNavigate }) => {
               value={episode}
               onChange={(e) => goTo(e.target.value)}
               aria-label={`Número de ${unit}`}
-              className="w-16 rounded-xl bg-ground px-2 py-1.5 text-center text-paper"
+              className="w-16 rounded-xl bg-white px-2 py-1.5 text-center text-ink"
             />
-            {total ? <span className="text-zinc-500">/ {total}</span> : null}
+            {total ? <span className="text-ink-soft">/ {total}</span> : null}
           </label>
 
           <button
@@ -122,7 +122,7 @@ const EpisodeThread = ({ kitsuId, mediaType, total, onNavigate }) => {
             aria-label={`${unit} siguiente`}
             disabled={episode >= max}
             onClick={() => goTo(episode + 1)}
-            className="h-9 w-9 rounded-full bg-panel-2 text-paper hover:bg-white/10 disabled:opacity-40"
+            className="h-9 w-9 rounded-full bg-mist text-ink hover:bg-sun disabled:opacity-40"
           >
             ›
           </button>
@@ -136,29 +136,29 @@ const EpisodeThread = ({ kitsuId, mediaType, total, onNavigate }) => {
           maxLength={1000}
           placeholder={`¿Qué te pareció el ${unit} ${episode}?`}
           aria-label="Tu comentario"
-          className="flex-1 rounded-xl bg-ground px-4 py-2 text-sm text-paper"
+          className="flex-1 rounded-xl bg-white px-4 py-2 text-sm text-ink"
         />
         <button
           type="submit"
           disabled={busy || (isAuthenticated && !content.trim())}
-          className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-paper disabled:opacity-60"
+          className="rounded-full bg-accent px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
         >
           {isAuthenticated ? "Enviar" : "Ingresar"}
         </button>
       </form>
 
-      {error && <p className="mt-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-800">{error}</p>}
 
       <div className="mt-3 space-y-2">
         {comments === null ? (
-          <div className="h-14 animate-pulse rounded-2xl bg-panel-2" />
+          <div className="h-14 animate-pulse rounded-2xl bg-mist" />
         ) : comments.length === 0 ? (
-          <p className="rounded-2xl bg-panel-2 p-4 text-sm text-zinc-400">
+          <p className="rounded-2xl bg-mist p-4 text-sm text-ink-soft">
             Nadie comentó este {unit} todavía.
           </p>
         ) : (
           comments.map((comment) => (
-            <div key={comment.id} className="rounded-2xl bg-panel-2 p-3">
+            <div key={comment.id} className="rounded-2xl bg-mist p-3">
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="flex items-center gap-2">
                   <UserAvatar
@@ -170,11 +170,11 @@ const EpisodeThread = ({ kitsuId, mediaType, total, onNavigate }) => {
                   <Link
                     to={`/profile/${comment.userName}`}
                     onClick={onNavigate}
-                    className="font-bold text-paper hover:text-accent-soft"
+                    className="font-bold text-ink hover:text-accent"
                   >
                     {comment.userName}
                   </Link>
-                  <span className="ml-2 text-[13px] text-zinc-500">
+                  <span className="ml-2 text-[13px] text-ink-soft">
                     {formatRelativeTime(comment.createdAt)}
                   </span>
                 </span>
@@ -183,13 +183,13 @@ const EpisodeThread = ({ kitsuId, mediaType, total, onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => remove(comment.id)}
-                    className="text-[13px] text-red-400 hover:text-red-300"
+                    className="text-[13px] text-red-700 hover:text-red-800"
                   >
                     Eliminar
                   </button>
                 )}
               </div>
-              <p className="mt-1 whitespace-pre-line break-words text-sm text-zinc-300">
+              <p className="mt-1 whitespace-pre-line break-words text-sm text-ink-soft">
                 {comment.content}
               </p>
             </div>

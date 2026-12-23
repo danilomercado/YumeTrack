@@ -14,24 +14,24 @@ import {
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 
 const formatTime = (value) =>
-  new Date(value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  new Date(value).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 const Avatar = ({ name, src, size = "h-10 w-10" }) => (
   <UserAvatar name={name} src={src} size={size} text="text-sm" />
 );
 
 const iconButton =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-panel-2 text-paper hover:bg-white/10";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist text-ink hover:bg-sun";
 
 const ConversationList = ({ conversations, loading, onSelect }) => {
   if (loading) {
     return (
       <div className="space-y-2 p-3">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-16 animate-pulse rounded-2xl bg-panel-2"
-          />
+          <div key={index} className="h-16 animate-pulse rounded-2xl bg-mist" />
         ))}
       </div>
     );
@@ -39,9 +39,9 @@ const ConversationList = ({ conversations, loading, onSelect }) => {
 
   if (conversations.length === 0) {
     return (
-      <div className="p-6 text-sm text-zinc-400">
+      <div className="p-6 text-sm text-ink-soft">
         Todavía no tenés conversaciones. Tocá{" "}
-        <span className="font-bold text-paper">Nuevo</span> para escribirle a
+        <span className="font-bold text-ink">Nuevo</span> para escribirle a
         alguien.
       </div>
     );
@@ -54,7 +54,7 @@ const ConversationList = ({ conversations, loading, onSelect }) => {
           <button
             type="button"
             onClick={() => onSelect(conversation)}
-            className="flex w-full items-center gap-3 rounded-2xl p-3 text-left transition hover:bg-panel-2"
+            className="flex w-full items-center gap-3 rounded-2xl p-3 text-left transition hover:bg-mist"
           >
             <Avatar
               name={conversation.otherUserName}
@@ -63,23 +63,23 @@ const ConversationList = ({ conversations, loading, onSelect }) => {
 
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-sm font-bold text-paper">
+                <span className="truncate text-sm font-bold text-ink">
                   {conversation.otherUserName}
                 </span>
                 {conversation.lastMessageAt && (
-                  <span className="shrink-0 text-[13px] text-zinc-400">
+                  <span className="shrink-0 text-[13px] text-ink-soft">
                     {formatRelativeTime(conversation.lastMessageAt)}
                   </span>
                 )}
               </span>
 
               <span className="flex items-center justify-between gap-2">
-                <span className="truncate text-[13px] text-zinc-300">
+                <span className="truncate text-[13px] text-ink-soft">
                   {conversation.lastMessageIsMine && "Vos: "}
                   {conversation.lastMessage}
                 </span>
                 {conversation.unreadCount > 0 && (
-                  <span className="flex min-h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-paper">
+                  <span className="flex min-h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-white">
                     {conversation.unreadCount}
                   </span>
                 )}
@@ -130,7 +130,8 @@ const ChatPanel = () => {
 
   const isMine = useCallback(
     (message) =>
-      message.senderId === user?.id || message.senderUserName === user?.userName,
+      message.senderId === user?.id ||
+      message.senderUserName === user?.userName,
     [user],
   );
 
@@ -157,13 +158,19 @@ const ChatPanel = () => {
   // Sube la conversación al tope con su último mensaje; si es nueva, recarga la lista.
   const bumpConversation = useCallback(
     (message, mine) => {
-      if (!conversationsRef.current.some((item) => item.id === message.conversationId)) {
+      if (
+        !conversationsRef.current.some(
+          (item) => item.id === message.conversationId,
+        )
+      ) {
         loadConversations();
         return;
       }
 
       setConversations((list) => {
-        const existing = list.find((item) => item.id === message.conversationId);
+        const existing = list.find(
+          (item) => item.id === message.conversationId,
+        );
         if (!existing) return list;
 
         return [
@@ -326,9 +333,9 @@ const ChatPanel = () => {
     <div
       role="dialog"
       aria-label="Chat"
-      className="fixed inset-x-0 top-0 z-[60] flex h-dvh flex-col bg-panel pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(36rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-3xl sm:py-0 sm:shadow-2xl sm:ring-1 sm:ring-white/10"
+      className="fixed inset-x-0 top-0 z-[60] flex h-dvh flex-col bg-mist pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(36rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-3xl sm:py-0 sm:shadow-2xl sm:ring-1 sm:ring-ink/30"
     >
-      <header className="flex items-center gap-3 border-b border-white/10 px-3 py-3">
+      <header className="flex items-center gap-3 border-b border-ink px-3 py-3">
         {activeId ? (
           <>
             <button
@@ -345,7 +352,11 @@ const ChatPanel = () => {
                 className="h-5 w-5"
                 aria-hidden="true"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 5l-7 7 7 7"
+                />
               </svg>
             </button>
 
@@ -360,12 +371,12 @@ const ChatPanel = () => {
                   src={current.otherAvatarUrl}
                   size="h-9 w-9"
                 />
-                <span className="truncate font-bold text-paper">
+                <span className="truncate font-bold text-ink">
                   {current.otherUserName}
                 </span>
               </Link>
             ) : (
-              <span className="flex-1 font-bold text-paper">Conversación</span>
+              <span className="flex-1 font-bold text-ink">Conversación</span>
             )}
           </>
         ) : (
@@ -375,7 +386,7 @@ const ChatPanel = () => {
               <button
                 type="button"
                 onClick={() => setNewChatOpen(true)}
-                className="springy rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-paper hover:scale-105 hover:bg-accent-hover"
+                className="springy rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-white hover:scale-105 hover:bg-accent-hover"
               >
                 + Nuevo
               </button>
@@ -431,7 +442,7 @@ const ChatPanel = () => {
                   type="button"
                   onClick={loadOlder}
                   disabled={loadingOlder}
-                  className="rounded-full bg-panel-2 px-4 py-1.5 text-[13px] text-zinc-300 hover:bg-white/10 disabled:opacity-60"
+                  className="rounded-full bg-mist px-4 py-1.5 text-[13px] text-ink-soft hover:bg-sun disabled:opacity-60"
                 >
                   {loadingOlder ? "Cargando..." : "Ver mensajes anteriores"}
                 </button>
@@ -439,11 +450,11 @@ const ChatPanel = () => {
             )}
 
             {loadingMessages ? (
-              <p className="py-10 text-center text-sm text-zinc-400">
+              <p className="py-10 text-center text-sm text-ink-soft">
                 Cargando mensajes...
               </p>
             ) : messages.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-400">
+              <p className="py-10 text-center text-sm text-ink-soft">
                 Todavía no hay mensajes. Escribí el primero.
               </p>
             ) : (
@@ -458,14 +469,14 @@ const ChatPanel = () => {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-2 ${
                         mine
-                          ? "rounded-br-md bg-accent text-paper"
-                          : "rounded-bl-md bg-panel-2 text-paper"
+                          ? "rounded-br-md bg-accent text-white"
+                          : "rounded-bl-md bg-mist text-ink"
                       }`}
                     >
                       <p className="whitespace-pre-line break-words text-sm">
                         {message.content}
                       </p>
-                      <p className="mt-1 text-right text-[13px] text-paper/60">
+                      <p className="mt-1 text-right text-[13px] text-white/80">
                         {formatTime(message.createdAt)}
                       </p>
                     </div>
@@ -480,7 +491,7 @@ const ChatPanel = () => {
               event.preventDefault();
               handleSend();
             }}
-            className="flex items-end gap-2 border-t border-white/10 p-2"
+            className="flex items-end gap-2 border-t border-ink p-2"
           >
             <textarea
               value={text}
@@ -495,12 +506,12 @@ const ChatPanel = () => {
               maxLength={2000}
               placeholder="Escribí un mensaje..."
               aria-label="Mensaje"
-              className="max-h-32 min-h-[44px] min-w-0 flex-1 resize-none rounded-2xl bg-panel-2 px-4 py-3 text-sm text-paper"
+              className="max-h-32 min-h-[44px] min-w-0 flex-1 resize-none rounded-2xl bg-mist px-4 py-3 text-sm text-ink"
             />
             <button
               type="submit"
               disabled={!text.trim() || sending}
-              className="h-11 rounded-full bg-accent px-5 text-sm font-bold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              className="h-11 rounded-full bg-accent px-5 text-sm font-bold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               Enviar
             </button>

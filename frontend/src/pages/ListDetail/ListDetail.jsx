@@ -85,9 +85,11 @@ const ListDetail = () => {
 
   if (error) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-paper">
-        <p className="rounded-2xl bg-panel p-8 text-zinc-300">{error}</p>
-        <Link to="/" className="mt-6 inline-block font-bold text-accent-soft">
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center text-ink">
+        <p className="rounded-2xl bg-white p-8 text-ink-soft border-[3px] border-ink">
+          {error}
+        </p>
+        <Link to="/" className="mt-6 inline-block font-bold text-accent">
           Volver al inicio
         </Link>
       </main>
@@ -97,14 +99,14 @@ const ListDetail = () => {
   if (!list) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <div className="h-48 animate-pulse rounded-[2rem] bg-panel" />
+        <div className="h-48 animate-pulse rounded-[2rem] bg-mist" />
       </main>
     );
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-6xl px-4 py-8 text-paper sm:px-6">
-      <section className="rise-in relative mb-8 overflow-hidden rounded-[2rem] bg-panel p-6 sm:p-10">
+    <main className="mx-auto min-h-dvh max-w-6xl px-4 py-8 text-ink sm:px-6">
+      <section className="rise-in relative mb-8 overflow-hidden rounded-[2rem] bg-white p-6 sm:p-10 border-[3px] border-ink">
         {editing ? (
           <form onSubmit={save} className="max-w-xl space-y-3">
             <input
@@ -112,7 +114,7 @@ const ListDetail = () => {
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               aria-label="Nombre de la lista"
-              className="w-full rounded-xl bg-ground px-4 py-3 text-paper"
+              className="w-full rounded-xl bg-white px-4 py-3 text-ink"
             />
             <textarea
               maxLength={300}
@@ -122,30 +124,30 @@ const ListDetail = () => {
                 setForm({ ...form, description: e.target.value })
               }
               aria-label="Descripción"
-              className="w-full rounded-xl bg-ground px-4 py-3 text-sm text-paper"
+              className="w-full rounded-xl bg-white px-4 py-3 text-sm text-ink"
             />
-            <label className="flex items-center gap-3 text-sm text-zinc-300">
+            <label className="flex items-center gap-3 text-sm text-ink-soft">
               <input
                 type="checkbox"
                 checked={form.isPublic}
                 onChange={(e) =>
                   setForm({ ...form, isPublic: e.target.checked })
                 }
-                className="h-4 w-4 accent-[#e0112b]"
+                className="h-4 w-4 accent-accent"
               />
               Pública
             </label>
             <div className="flex gap-3">
               <button
                 type="submit"
-                className="rounded-full bg-accent px-6 py-2.5 text-sm font-bold text-paper"
+                className="rounded-full bg-accent px-6 py-2.5 text-sm font-bold text-white"
               >
                 Guardar
               </button>
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="rounded-full bg-panel-2 px-6 py-2.5 text-sm font-bold text-paper"
+                className="rounded-full bg-mist px-6 py-2.5 text-sm font-bold text-ink"
               >
                 Cancelar
               </button>
@@ -153,11 +155,11 @@ const ListDetail = () => {
           </form>
         ) : (
           <>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-ink-soft">
               Lista de{" "}
               <Link
                 to={`/profile/${list.ownerName}`}
-                className="font-bold text-paper hover:text-accent-soft"
+                className="font-bold text-ink hover:text-accent"
               >
                 {list.ownerName}
               </Link>
@@ -167,7 +169,7 @@ const ListDetail = () => {
               {list.title}
             </h1>
             {list.description && (
-              <p className="mt-3 max-w-2xl text-zinc-300">{list.description}</p>
+              <p className="mt-3 max-w-2xl text-ink-soft">{list.description}</p>
             )}
 
             <div className="mt-6 flex flex-wrap gap-3">
@@ -175,7 +177,7 @@ const ListDetail = () => {
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="springy shine rounded-full bg-accent px-6 py-3 text-sm font-bold text-paper hover:scale-105"
+                  className="springy shine rounded-full bg-accent px-6 py-3 text-sm font-bold text-white hover:scale-105"
                 >
                   Copiar enlace
                 </button>
@@ -186,7 +188,7 @@ const ListDetail = () => {
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    className="rounded-full bg-panel-2 px-6 py-3 text-sm font-bold text-paper hover:bg-white/10"
+                    className="rounded-full bg-mist px-6 py-3 text-sm font-bold text-ink hover:bg-sun"
                   >
                     Editar
                   </button>
@@ -196,14 +198,14 @@ const ListDetail = () => {
                       <button
                         type="button"
                         onClick={remove}
-                        className="rounded-full bg-red-500/20 px-6 py-3 text-sm font-bold text-red-300"
+                        className="rounded-full bg-red-200 px-6 py-3 text-sm font-bold text-red-800"
                       >
                         Sí, eliminar
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(false)}
-                        className="rounded-full bg-panel-2 px-6 py-3 text-sm font-bold text-paper"
+                        className="rounded-full bg-mist px-6 py-3 text-sm font-bold text-ink"
                       >
                         Cancelar
                       </button>
@@ -212,7 +214,7 @@ const ListDetail = () => {
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(true)}
-                      className="rounded-full px-6 py-3 text-sm font-bold text-red-300 hover:bg-red-500/10"
+                      className="rounded-full px-6 py-3 text-sm font-bold text-red-800 hover:bg-red-100"
                     >
                       Eliminar
                     </button>
@@ -225,7 +227,7 @@ const ListDetail = () => {
       </section>
 
       {list.items.length === 0 ? (
-        <div className="rounded-2xl bg-panel p-8 text-center text-sm text-zinc-300">
+        <div className="rounded-2xl bg-white p-8 text-center text-sm text-ink-soft border-[3px] border-ink">
           {list.isOwner
             ? "La lista está vacía. Abrí la ficha de cualquier anime o manga y agregalo desde ahí."
             : "Esta lista todavía no tiene títulos."}
@@ -236,7 +238,7 @@ const ListDetail = () => {
             <li
               key={item.id}
               style={{ "--i": Math.min(index, 9) }}
-              className="stagger-item flex gap-4 rounded-2xl bg-panel p-4"
+              className="stagger-item flex gap-4 rounded-2xl bg-white p-4 border-[3px] border-ink"
             >
               <span className="font-display text-3xl text-accent">
                 {index + 1}
@@ -251,20 +253,20 @@ const ListDetail = () => {
                   className="h-28 w-[4.5rem] shrink-0 rounded-xl object-cover"
                 />
               ) : (
-                <div className="kanji flex h-28 w-[4.5rem] shrink-0 items-center justify-center rounded-xl bg-panel-2 text-3xl text-zinc-600">
+                <div className="kanji flex h-28 w-[4.5rem] shrink-0 items-center justify-center rounded-xl bg-mist text-3xl text-ink/40">
                   夢
                 </div>
               )}
 
               <div className="min-w-0 flex-1">
-                <h2 className="line-clamp-2 text-base leading-tight text-paper">
+                <h2 className="line-clamp-2 text-base leading-tight text-ink">
                   {item.canonicalTitle}
                 </h2>
-                <span className="mt-2 inline-block rounded-full bg-panel-2 px-2.5 py-0.5 text-[13px] text-zinc-300">
+                <span className="mt-2 inline-block rounded-full bg-mist px-2.5 py-0.5 text-[13px] text-ink-soft">
                   {item.mediaType}
                 </span>
                 {item.note && (
-                  <p className="mt-2 text-sm text-zinc-300">{item.note}</p>
+                  <p className="mt-2 text-sm text-ink-soft">{item.note}</p>
                 )}
               </div>
 
@@ -273,7 +275,7 @@ const ListDetail = () => {
                   type="button"
                   onClick={() => removeItem(item.id)}
                   aria-label={`Quitar ${item.canonicalTitle}`}
-                  className="h-8 w-8 shrink-0 rounded-full text-zinc-400 hover:bg-white/10 hover:text-paper"
+                  className="h-8 w-8 shrink-0 rounded-full text-ink-soft hover:bg-sun hover:text-ink"
                 >
                   ✕
                 </button>

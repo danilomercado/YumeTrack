@@ -42,9 +42,7 @@ const FeedCard = ({ item, index = 0 }) => {
   const score =
     item.score !== null && item.score !== undefined ? item.score : null;
   const avatarTone =
-    userName.charCodeAt(0) % 2
-      ? "bg-accent text-paper"
-      : "bg-paper text-ground";
+    userName.charCodeAt(0) % 2 ? "bg-accent text-white" : "bg-ink text-white";
 
   const isOwnReview = Boolean(user?.id) && user.id === item.userId;
   const canFollow = Boolean(item.userId) && !isOwnReview;
@@ -101,23 +99,23 @@ const FeedCard = ({ item, index = 0 }) => {
     <article
       onClick={() => navigate(`/reviews/${item.userTitleId}`)}
       style={{ "--i": Math.min(index, 9) }}
-      className="stagger-item springy group cursor-pointer rounded-2xl bg-panel p-4 hover:-translate-y-1 hover:bg-panel-2"
+      className="stagger-item springy group min-w-0 cursor-pointer rounded-2xl bg-white p-4 hover:-translate-y-1 hover:bg-mist border-[3px] border-ink"
     >
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         <UserAvatar name={userName} src={item.avatarUrl} tone={avatarTone} />
 
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-zinc-400">
+        <div className="min-w-[7.5rem] flex-1">
+          <p className="truncate text-sm text-ink-soft">
             <Link
               to={`/profile/${userName}`}
               onClick={(event) => event.stopPropagation()}
-              className="font-bold text-paper hover:text-accent-soft"
+              className="font-bold text-ink hover:text-accent"
             >
               {userName}
             </Link>{" "}
             reseñó
           </p>
-          <p className="text-[13px] text-zinc-500">
+          <p className="text-[13px] text-ink-soft">
             {formatRelativeTime(item.reviewUpdatedAt)}
           </p>
         </div>
@@ -132,8 +130,8 @@ const FeedCard = ({ item, index = 0 }) => {
             }}
             className={`springy rounded-full px-3 py-1.5 text-[13px] font-bold hover:scale-105 ${
               following
-                ? "bg-panel-2 text-zinc-300 hover:bg-white/10"
-                : "bg-paper text-ground hover:bg-accent hover:text-paper"
+                ? "bg-mist text-ink-soft hover:bg-sun"
+                : "bg-ink text-white hover:bg-accent hover:text-white"
             }`}
           >
             {following ? "Siguiendo" : "+ Seguir"}
@@ -158,8 +156,8 @@ const FeedCard = ({ item, index = 0 }) => {
           }}
           className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold ${
             liked
-              ? "bg-accent text-paper"
-              : "bg-panel-2 text-zinc-300 hover:bg-accent/20 hover:text-accent-soft"
+              ? "bg-accent text-white"
+              : "bg-mist text-ink-soft hover:bg-accent/20 hover:text-accent"
           }`}
         >
           <svg
@@ -201,33 +199,33 @@ const FeedCard = ({ item, index = 0 }) => {
             className="h-28 w-[4.5rem] shrink-0 rounded-xl object-cover"
           />
         ) : (
-          <div className="kanji flex h-28 w-[4.5rem] shrink-0 items-center justify-center rounded-xl bg-panel-2 text-3xl text-zinc-600">
+          <div className="kanji flex h-28 w-[4.5rem] shrink-0 items-center justify-center rounded-xl bg-mist text-3xl text-ink/40">
             夢
           </div>
         )}
 
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <h3 className="line-clamp-1 text-sm font-bold text-paper">
+            <h3 className="line-clamp-1 text-sm font-bold text-ink">
               {canonicalTitle}
             </h3>
 
-            <span className="rounded-full bg-panel-2 px-2 py-0.5 text-[13px] text-zinc-300">
+            <span className="rounded-full bg-mist px-2 py-0.5 text-[13px] text-ink-soft">
               {mediaType}
             </span>
 
             {score !== null && (
-              <span className="rounded-full bg-paper px-2 py-0.5 text-[13px] font-bold text-ground">
+              <span className="rounded-full bg-ink px-2 py-0.5 text-[13px] font-bold text-white">
                 ★ {score}/10
               </span>
             )}
           </div>
 
-          <p className="line-clamp-4 text-sm leading-6 text-zinc-300">
+          <p className="line-clamp-4 text-sm leading-6 text-ink-soft">
             {review}
           </p>
 
-          <p className="mt-3 flex items-center gap-1.5 text-[13px] text-zinc-400">
+          <p className="mt-3 flex items-center gap-1.5 text-[13px] text-ink-soft">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"

@@ -207,10 +207,10 @@ const MyList = () => {
           <button
             type="button"
             onClick={() => setStatusFilter("all")}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+            className={`min-h-11 border-[3px] border-ink px-4 font-extrabold ${
               statusFilter === "all"
-                ? "bg-accent text-paper"
-                : "  bg-panel-2 text-zinc-300 hover:bg-white/10"
+                ? "bg-ink text-white"
+                : "bg-white hover:bg-sun"
             }`}
           >
             Todos
@@ -221,10 +221,10 @@ const MyList = () => {
               key={option.value}
               type="button"
               onClick={() => setStatusFilter(String(option.value))}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+              className={`min-h-11 border-[3px] border-ink px-4 font-extrabold ${
                 String(statusFilter) === String(option.value)
-                  ? "bg-accent text-paper"
-                  : "  bg-panel-2 text-zinc-300 hover:bg-white/10"
+                  ? "bg-ink text-white"
+                  : "bg-white hover:bg-sun"
               }`}
             >
               {option.label}
@@ -234,32 +234,32 @@ const MyList = () => {
           <button
             type="button"
             onClick={loadUserTitles}
-            className="ml-auto rounded-xl bg-panel-2 px-4 py-2 text-sm text-paper transition hover:bg-white/10"
+            className="ml-auto rounded-xl bg-mist px-4 py-2 text-sm text-ink transition hover:bg-sun"
           >
             Recargar
           </button>
         </div>
 
         {successMessage && (
-          <div className="mb-6 rounded-xl bg-green-500/10 px-4 py-3 text-sm text-green-300">
+          <div className="mb-6 rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800">
             {successMessage}
           </div>
         )}
 
         {errorMessage && (
-          <div className="mb-6 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="mb-6 rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
             {errorMessage}
           </div>
         )}
 
         {isLoading && (
-          <div className="rounded-xl bg-panel-2 px-4 py-3 text-sm text-zinc-300">
+          <div className="rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft">
             Cargando tu lista...
           </div>
         )}
 
         {!isLoading && filteredItems.length === 0 && (
-          <div className="rounded-xl bg-panel-2 px-4 py-3 text-sm text-zinc-400">
+          <div className="rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft">
             No tenés títulos en esta vista.
           </div>
         )}
@@ -271,6 +271,7 @@ const MyList = () => {
               const isDeleting = !!deletingMap[item.id];
               const hasChanges = hasItemChanged(item);
               const isOpen = expandedId === item.id;
+              const isManga = item.mediaType?.toLowerCase() === "manga";
               const maxProgress =
                 item.episodeCount || item.chapterCount || null;
               const progressPct = maxProgress
@@ -290,20 +291,32 @@ const MyList = () => {
                 <article
                   key={item.id}
                   style={{ "--i": Math.min(index, 9) }}
-                  className="stagger-item rounded-2xl bg-panel p-3 sm:p-4"
+                  className={`stagger-item border-4 border-ink p-3 sm:p-4 ${
+                    isManga ? "screentone" : "rounded-2xl bg-sky"
+                  }`}
                 >
-                  <div className="flex gap-4">
+                  <div
+                    className={`flex gap-4 border-[3px] border-ink bg-white p-3 ${
+                      isManga ? "" : "rounded-xl"
+                    }`}
+                  >
                     <img
                       src={item.posterImageUrl}
                       alt=""
                       loading="lazy"
-                      className="h-28 w-[76px] shrink-0 rounded-xl bg-panel-2 object-cover sm:h-32 sm:w-[88px]"
+                      className={`h-28 w-[76px] shrink-0 border-[3px] border-ink bg-mist object-cover sm:h-32 sm:w-[88px] ${
+                        isManga ? "inked" : "rounded-xl"
+                      }`}
                     />
 
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h2 className="line-clamp-2 text-base text-paper sm:text-lg">
+                          <h2
+                            className={`line-clamp-2 text-lg leading-snug sm:text-xl ${
+                              isManga ? "manga" : "text-accent"
+                            }`}
+                          >
                             {item.canonicalTitle}
                           </h2>
                           <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -314,11 +327,11 @@ const MyList = () => {
                             >
                               {statusLabels[item.status] ?? "Sin definir"}
                             </span>
-                            <span className="text-[13px] capitalize text-zinc-400">
+                            <span className="text-[13px] capitalize text-ink-soft">
                               {item.mediaType}
                             </span>
                             {hasChanges && (
-                              <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[12px] font-semibold text-accent-soft">
+                              <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[12px] font-semibold text-accent">
                                 Sin guardar
                               </span>
                             )}
@@ -340,11 +353,11 @@ const MyList = () => {
                               !item.isFavorite,
                             )
                           }
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-panel-2 transition-colors duration-200 hover:bg-white/10 active:scale-95"
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist transition-colors duration-200 hover:bg-sun active:scale-95"
                         >
                           <svg
                             viewBox="0 0 24 24"
-                            className={`h-5 w-5 ${item.isFavorite ? "fill-accent stroke-accent" : "fill-none stroke-zinc-400"}`}
+                            className={`h-5 w-5 ${item.isFavorite ? "fill-accent stroke-accent" : "fill-none stroke-ink"}`}
                             strokeWidth="2"
                             strokeLinejoin="round"
                             aria-hidden="true"
@@ -355,17 +368,17 @@ const MyList = () => {
                       </div>
 
                       <div className="mt-auto pt-3">
-                        <div className="flex items-baseline justify-between text-[13px] text-zinc-400">
+                        <div className="flex items-baseline justify-between text-[13px] text-ink-soft">
                           <span>
                             {item.progress || 0}
                             {maxProgress ? ` / ${maxProgress}` : ""} {unit}
                           </span>
-                          <span className="font-semibold text-paper">
+                          <span className="font-semibold text-ink">
                             {hasScore ? `${item.score} / 10` : "Sin puntaje"}
                           </span>
                         </div>
                         <div
-                          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-panel-2"
+                          className="mt-1.5 h-3 overflow-hidden rounded-full border-2 border-ink bg-white"
                           role="progressbar"
                           aria-valuemin={0}
                           aria-valuemax={maxProgress || 100}
@@ -373,7 +386,9 @@ const MyList = () => {
                           aria-label="Progreso"
                         >
                           <div
-                            className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
+                            className={`h-full transition-[width] duration-500 ease-out ${
+                              isManga ? "bg-ink" : "bg-sun"
+                            }`}
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
@@ -385,16 +400,16 @@ const MyList = () => {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setExpandedId(isOpen ? null : item.id)}
-                    className="mt-3 w-full rounded-xl bg-panel-2 py-2 text-sm font-semibold text-zinc-200 transition-colors duration-200 hover:bg-white/10"
+                    className="mt-3 min-h-11 w-full border-[3px] border-ink bg-white py-2 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-sun"
                   >
                     {isOpen ? "Cerrar edición" : "Editar"}
                   </button>
 
                   {isOpen && (
-                    <div className="fade-in mt-4">
+                    <div className="fade-in mt-4 border-[3px] border-ink bg-white p-4">
                       <div className="grid gap-3 md:grid-cols-3">
                         <div>
-                          <label className="mb-1 block text-sm text-zinc-400">
+                          <label className="mb-1 block text-sm text-ink-soft">
                             Estado
                           </label>
                           <select
@@ -406,7 +421,7 @@ const MyList = () => {
                                 Number(event.target.value),
                               )
                             }
-                            className="w-full rounded-xl bg-panel-2 px-3 py-2 text-sm text-paper"
+                            className="w-full rounded-xl bg-mist px-3 py-2 text-sm text-ink"
                           >
                             {statusOptions.map((option) => (
                               <option key={option.value} value={option.value}>
@@ -417,7 +432,7 @@ const MyList = () => {
                         </div>
 
                         <div>
-                          <label className="mb-1 block text-sm text-zinc-400">
+                          <label className="mb-1 block text-sm text-ink-soft">
                             Progreso
                           </label>
                           <input
@@ -442,12 +457,12 @@ const MyList = () => {
 
                               handleFieldChange(item.id, "progress", nextValue);
                             }}
-                            className="w-full rounded-xl bg-panel-2 px-3 py-2 text-sm text-paper"
+                            className="w-full rounded-xl bg-mist px-3 py-2 text-sm text-ink"
                           />
                         </div>
 
                         <div>
-                          <label className="mb-1 block text-sm text-zinc-400">
+                          <label className="mb-1 block text-sm text-ink-soft">
                             Puntaje (0 a 10)
                           </label>
                           <input
@@ -471,13 +486,13 @@ const MyList = () => {
 
                               handleFieldChange(item.id, "score", nextValue);
                             }}
-                            className="w-full rounded-xl bg-panel-2 px-3 py-2 text-sm text-paper"
+                            className="w-full rounded-xl bg-mist px-3 py-2 text-sm text-ink"
                           />
                         </div>
                       </div>
 
                       <div className="mt-4">
-                        <label className="mb-1 block text-sm text-zinc-400">
+                        <label className="mb-1 block text-sm text-ink-soft">
                           Review
                         </label>
                         <textarea
@@ -492,9 +507,9 @@ const MyList = () => {
                           }
                           maxLength={2000}
                           placeholder="Escribí tu opinión sobre este título..."
-                          className="w-full rounded-xl bg-panel-2 px-3 py-2 text-sm text-paper"
+                          className="w-full rounded-xl bg-mist px-3 py-2 text-sm text-ink"
                         />
-                        <p className="mt-1 text-[13px] text-zinc-400">
+                        <p className="mt-1 text-[13px] text-ink-soft">
                           {(item.notes ?? "").length}/2000
                         </p>
                       </div>
@@ -507,7 +522,7 @@ const MyList = () => {
                         type="button"
                         onClick={() => handleSave(item)}
                         disabled={isSaving || isDeleting || !hasChanges}
-                        className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isSaving
                           ? "Guardando..."
@@ -520,7 +535,7 @@ const MyList = () => {
                         type="button"
                         onClick={() => openDeleteModal(item.id)}
                         disabled={isDeleting || isSaving}
-                        className="rounded-xl bg-panel-2 px-4 py-2 text-sm font-semibold text-zinc-300 transition hover:bg-white/10 hover:text-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-xl bg-mist px-4 py-2 text-sm font-semibold text-ink-soft transition hover:bg-sun hover:text-accent disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isDeleting ? "Eliminando..." : "Eliminar"}
                       </button>
@@ -550,15 +565,15 @@ const MyList = () => {
 const getStatusBadgeClass = (status) => {
   switch (Number(status)) {
     case USER_TITLE_STATUS.WATCHING:
-      return "bg-accent text-paper";
+      return "bg-accent text-white";
     case USER_TITLE_STATUS.COMPLETED:
-      return "bg-paper text-ground";
+      return "bg-ink text-white";
     case USER_TITLE_STATUS.ON_HOLD:
-      return "bg-white/15 text-paper";
+      return "bg-ink/15 text-ink";
     case USER_TITLE_STATUS.DROPPED:
-      return "bg-panel-2 text-zinc-400 line-through";
+      return "bg-mist text-ink-soft line-through";
     default:
-      return "bg-panel-2 text-zinc-300";
+      return "bg-mist text-ink-soft";
   }
 };
 

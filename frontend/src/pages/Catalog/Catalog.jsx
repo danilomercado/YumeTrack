@@ -215,10 +215,8 @@ const Catalog = () => {
       <button
         type="button"
         onClick={() => setActiveTab(tabKey)}
-        className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-          isActive
-            ? "bg-accent text-paper"
-            : "bg-panel-2 text-zinc-300 hover:bg-white/10"
+        className={`min-h-11 border-[3px] border-ink px-4 font-extrabold ${
+          isActive ? "bg-ink text-white" : "bg-white hover:bg-sun"
         }`}
       >
         {label}
@@ -227,13 +225,13 @@ const Catalog = () => {
   };
 
   return (
-    <main className="min-h-dvh text-paper">
+    <main className="min-h-dvh text-ink">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <PageBanner
           image="/art/great-wave.jpg"
+          kanji="図"
           title="Anime, manga y comunidad"
           subtitle={currentTabConfig.heroSubtitle}
-          kanji="図"
         />
 
         <section className="space-y-4">
@@ -257,23 +255,23 @@ const Catalog = () => {
                 {Array.from({ length: 4 }).map((_, index) => (
                   <div
                     key={index}
-                    className="animate-pulse rounded-2xl bg-panel p-4"
+                    className="animate-pulse rounded-2xl bg-mist p-4"
                   >
                     <div className="mb-4 flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-white/10" />
+                      <div className="h-10 w-10 rounded-full bg-ink/10" />
                       <div className="space-y-2">
-                        <div className="h-4 w-32 rounded bg-white/10" />
-                        <div className="h-3 w-20 rounded bg-white/10" />
+                        <div className="h-4 w-32 rounded bg-ink/10" />
+                        <div className="h-3 w-20 rounded bg-ink/10" />
                       </div>
                     </div>
                     <div className="flex gap-4">
-                      <div className="h-24 w-16 rounded bg-white/10" />
+                      <div className="h-24 w-16 rounded bg-ink/10" />
                       <div className="flex-1 space-y-3">
-                        <div className="h-4 w-40 rounded bg-white/10" />
-                        <div className="h-3 w-16 rounded bg-white/10" />
-                        <div className="h-3 w-full rounded bg-white/10" />
-                        <div className="h-3 w-11/12 rounded bg-white/10" />
-                        <div className="h-3 w-8/12 rounded bg-white/10" />
+                        <div className="h-4 w-40 rounded bg-ink/10" />
+                        <div className="h-3 w-16 rounded bg-ink/10" />
+                        <div className="h-3 w-full rounded bg-ink/10" />
+                        <div className="h-3 w-11/12 rounded bg-ink/10" />
+                        <div className="h-3 w-8/12 rounded bg-ink/10" />
                       </div>
                     </div>
                   </div>
@@ -281,7 +279,7 @@ const Catalog = () => {
               </div>
             )
           ) : error ? (
-            <div className="rounded-2xl bg-red-500/10 p-4 text-sm text-red-300">
+            <div className="rounded-2xl bg-red-100 p-4 text-sm text-red-800">
               {error}
             </div>
           ) : isCatalogTab ? (
@@ -289,7 +287,7 @@ const Catalog = () => {
               {titles.length > 0 ? (
                 <TitleGrid titles={titles} onSelectTitle={handleSelectTitle} />
               ) : (
-                <div className="rounded-2xl bg-panel p-6 text-sm text-zinc-400">
+                <div className="rounded-2xl bg-white p-6 text-sm text-ink-soft border-[3px] border-ink">
                   {currentTabConfig.emptyMessage}
                 </div>
               )}
@@ -300,26 +298,26 @@ const Catalog = () => {
                     type="button"
                     onClick={handleLoadMore}
                     disabled={isLoadingMore}
-                    className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isLoadingMore ? "Cargando..." : "Cargar más"}
                   </button>
                 </div>
               ) : titles.length > 0 ? (
-                <p className="pt-4 text-center text-sm text-zinc-500">
+                <p className="pt-4 text-center text-sm text-ink-soft">
                   No hay más títulos para cargar.
                 </p>
               ) : null}
             </>
           ) : activeTab === "following" && !isAuthenticated ? (
-            <div className="rounded-2xl bg-panel p-6 text-center">
-              <p className="text-sm text-zinc-300">
+            <div className="rounded-2xl bg-white p-6 text-center border-[3px] border-ink">
+              <p className="text-sm text-ink-soft">
                 Iniciá sesión para ver el feed de usuarios que seguís.
               </p>
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="mt-4 rounded-xl bg-accent px-5 py-3 text-sm font-medium text-paper transition hover:bg-accent-hover"
+                className="mt-4 rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white transition hover:bg-accent-hover"
               >
                 Ir a login
               </button>
@@ -331,7 +329,7 @@ const Catalog = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl bg-panel p-6 text-sm text-zinc-400">
+            <div className="rounded-2xl bg-white p-6 text-sm text-ink-soft border-[3px] border-ink">
               {currentTabConfig.emptyMessage}
             </div>
           )}

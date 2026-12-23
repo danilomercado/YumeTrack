@@ -186,9 +186,9 @@ const Search = () => {
     <main className="mx-auto max-w-6xl px-4 py-10">
       <PageBanner
         image="/art/red-fuji.jpg"
+        kanji="探"
         title="Buscar anime, manga o usuarios"
         subtitle="Encontrá personas y títulos para descubrir más dentro de YumeTrack."
-        kanji="探"
       />
 
       <SearchBar
@@ -197,31 +197,31 @@ const Search = () => {
       />
 
       {successMessage && (
-        <div className="mt-6 rounded-xl bg-green-500/10 px-4 py-3 text-sm text-green-300">
+        <div className="mt-6 rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800">
           {successMessage}
         </div>
       )}
 
       {errorMessage && (
-        <div className="mt-6 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mt-6 rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
           {errorMessage}
         </div>
       )}
 
       {isLoading && (
-        <div className="mt-6 rounded-xl bg-panel-2 px-4 py-3 text-sm text-zinc-300">
+        <div className="mt-6 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft">
           Buscando usuarios y títulos...
         </div>
       )}
 
       {showEmptyState && (
-        <div className="mt-6 rounded-xl bg-panel-2 px-4 py-3 text-sm text-zinc-400">
+        <div className="mt-6 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft">
           No se encontraron resultados.
         </div>
       )}
 
       {!query.trim() && (
-        <div className="mt-6 rounded-xl bg-panel-2 px-4 py-3 text-sm text-zinc-400">
+        <div className="mt-6 rounded-xl bg-mist px-4 py-3 text-sm text-ink-soft">
           Escribí el nombre de un anime, manga o usuario para buscar.
         </div>
       )}
@@ -229,8 +229,8 @@ const Search = () => {
       {filteredUsers.length > 0 && (
         <section className="mt-8">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl text-paper">Usuarios</h2>
-            <span className="text-sm text-zinc-400">
+            <h2 className="text-xl text-ink">Usuarios</h2>
+            <span className="text-sm text-ink-soft">
               {filteredUsers.length} resultados
             </span>
           </div>
@@ -240,18 +240,18 @@ const Search = () => {
               <Link
                 key={searchedUser.userName}
                 to={`/profile/${searchedUser.userName}`}
-                className="rounded-2xl bg-panel p-4 transition hover:-translate-y-1"
+                className="rounded-2xl bg-white p-4 transition hover:-translate-y-1 border-[3px] border-ink"
               >
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-lg font-bold text-paper">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-lg font-bold text-white">
                     {searchedUser.userName?.charAt(0)?.toUpperCase() || "U"}
                   </div>
 
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-paper">
+                    <p className="truncate font-semibold text-ink">
                       {searchedUser.userName}
                     </p>
-                    <p className="text-sm text-zinc-400">
+                    <p className="text-sm text-ink-soft">
                       {searchedUser.totalTitles} títulos en su lista
                     </p>
                   </div>
@@ -265,8 +265,8 @@ const Search = () => {
       {titles.length > 0 && (
         <section className="mt-10">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl text-paper">Anime y manga</h2>
-            <span className="text-sm text-zinc-400">
+            <h2 className="text-xl text-ink">Anime y manga</h2>
+            <span className="text-sm text-ink-soft">
               {titles.length} resultados
             </span>
           </div>

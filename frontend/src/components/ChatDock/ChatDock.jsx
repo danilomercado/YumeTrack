@@ -44,7 +44,7 @@ const ChatDock = () => {
               : "Abrir chat"
         }
         aria-expanded={panelOpen}
-        className="springy fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-paper shadow-lg hover:scale-110 hover:bg-accent-hover sm:right-6"
+        className="springy fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 border-4 border-ink z-40 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white hover:scale-110 hover:bg-accent-hover sm:right-6"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -67,7 +67,7 @@ const ChatDock = () => {
         </svg>
 
         {!panelOpen && unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex min-h-[22px] min-w-[22px] items-center justify-center rounded-full bg-paper px-1.5 text-[13px] font-bold text-ground">
+          <span className="absolute -right-1 -top-1 flex min-h-[22px] min-w-[22px] items-center justify-center rounded-full bg-ink px-1.5 text-[13px] font-bold text-white">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}

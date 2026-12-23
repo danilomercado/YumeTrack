@@ -1,6 +1,6 @@
 import { currentSeasonLabel } from "../../utils/currentSeason";
 import { useEffect, useRef, useState } from "react";
-import { Sun, Torii } from "../../components/Art/Art";
+import Clouds from "../../components/Clouds/Clouds";
 import { useNavigate } from "react-router-dom";
 import SectionHeader from "../../components/SectionHeader/SectionHeader";
 import Rail from "../../components/Rail/Rail";
@@ -21,20 +21,11 @@ import { useAuth } from "../../context/AuthContext";
 import { getGlobalFeedRequest } from "../../services/feedService";
 import FeedCard from "../../components/FeedCard/FeedCard";
 
-const PETALS = [
-  { left: "8%", size: 12, dur: "9s", delay: "1.2s", sway: "40px" },
-  { left: "22%", size: 9, dur: "11s", delay: "3.5s", sway: "-30px" },
-  { left: "38%", size: 14, dur: "10s", delay: "0.8s", sway: "50px" },
-  { left: "55%", size: 10, dur: "12s", delay: "5s", sway: "-45px" },
-  { left: "70%", size: 13, dur: "9.5s", delay: "2.4s", sway: "35px" },
-  { left: "86%", size: 9, dur: "11.5s", delay: "6.5s", sway: "-35px" },
-];
-
 const TAPE = ["アニメ", "マンガ", "夢", "レビュー", "推し", "今期"];
 
 const Home = () => {
-  const gonRef = useRef(null);
-  const narutoRef = useRef(null);
+  const animeRef = useRef(null);
+  const mangaRef = useRef(null);
 
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -162,148 +153,114 @@ const Home = () => {
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
 
-    if (gonRef.current)
-      gonRef.current.style.transform = `translate3d(${x * -26}px, ${y * -14}px, 0)`;
-    if (narutoRef.current)
-      narutoRef.current.style.transform = `translate3d(${x * 36}px, ${y * -18}px, 0)`;
+    if (animeRef.current)
+      animeRef.current.style.transform = `translate3d(${x * -26}px, ${y * -14}px, 0)`;
+    if (mangaRef.current)
+      mangaRef.current.style.transform = `translate3d(${x * 36}px, ${y * -18}px, 0)`;
   };
 
   const resetHero = () => {
-    if (gonRef.current) gonRef.current.style.transform = "";
-    if (narutoRef.current) narutoRef.current.style.transform = "";
+    if (animeRef.current) animeRef.current.style.transform = "";
+    if (mangaRef.current) mangaRef.current.style.transform = "";
   };
 
   return (
-    <main className="min-h-dvh text-paper">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <section className="mb-6">
-          <div
-            onPointerMove={handleHeroMove}
-            onPointerLeave={resetHero}
-            className="relative grid overflow-hidden rounded-[2rem] bg-panel lg:grid-cols-[1.15fr_1fr]"
-          >
-            <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-20">
-              <h1 className="rise-in text-4xl leading-[1.1] text-paper sm:text-6xl">
-                Tu anime y manga, al día.
-              </h1>
+    <main className="min-h-dvh overflow-x-clip">
+      <h1
+        onPointerMove={handleHeroMove}
+        onPointerLeave={resetHero}
+        className="relative overflow-hidden bg-ink lg:h-[43rem]"
+      >
+        <span className="cut-left anime-sky relative block h-[23rem] overflow-hidden lg:absolute lg:inset-0 lg:h-auto">
+          <Clouds className="absolute bottom-0 left-0 h-[45%] w-full lg:w-[60%]" />
+          <span className="anime-title absolute left-5 top-6 z-10 text-6xl leading-tight sm:text-7xl lg:left-[max(2rem,calc(50%-38.75rem))] lg:top-10 lg:text-[clamp(4rem,7.2vw,6.5rem)]">
+            Tu anime
+          </span>
+          <span ref={animeRef} className="parallax absolute inset-0 block">
+            <img
+              src="/characters/mecanica.webp"
+              alt=""
+              decoding="async"
+              className="absolute -bottom-16 left-[max(1rem,calc(50%-43rem))] hidden w-80 -rotate-6 xl:block"
+            />
+            <img
+              src="/characters/bruja.webp"
+              alt=""
+              decoding="async"
+              fetchPriority="high"
+              className="float absolute -right-3 bottom-4 w-80 sm:w-96 lg:bottom-14 lg:left-[calc(50%-28rem)] lg:right-auto lg:w-[29rem]"
+            />
+          </span>
+        </span>{" "}
+        <span className="cut-right relative mt-2 block h-[25rem] overflow-hidden bg-white lg:absolute lg:inset-0 lg:mt-0 lg:h-auto">
+          <span aria-hidden="true" className="focus-lines absolute inset-0" />
+          <span ref={mangaRef} className="parallax absolute inset-0 block">
+            <img
+              src="/characters/corre.webp"
+              alt=""
+              decoding="async"
+              className="absolute -bottom-10 right-0 w-96 max-w-none lg:-bottom-16 lg:left-1/2 lg:right-auto lg:w-[40rem]"
+            />
+          </span>
+          <span className="manga absolute left-5 top-6 bg-white px-2 text-5xl leading-tight sm:text-6xl lg:left-auto lg:right-[max(2rem,calc(50%-38.75rem))] lg:top-10 lg:px-4 lg:text-[clamp(3.5rem,5.7vw,5.25rem)]">
+            y tu manga
+          </span>
+        </span>
+      </h1>
 
-              <p className="rise-in mt-6 max-w-md text-base leading-relaxed text-zinc-300 [animation-delay:90ms] sm:text-lg">
-                Descubrí títulos, llevá tu progreso al día y compartí reseñas
-                con otros fans.
-              </p>
+      <div className="border-y-8 border-ink bg-sun">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-4 py-6 sm:px-6 lg:px-8">
+          <p className="max-w-xl flex-[1_1_20rem] text-lg font-extrabold leading-snug sm:text-xl">
+            Descubrí títulos, llevá tu progreso al día y compartí reseñas con
+            otros fans.
+          </p>
 
-              <div className="rise-in mt-8 flex flex-wrap gap-3 [animation-delay:180ms]">
-                <button
-                  type="button"
-                  onClick={() => navigate("/catalog")}
-                  className="springy-bounce shine rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-paper hover:-rotate-2 hover:scale-105 hover:bg-accent-hover"
-                >
-                  Explorar catálogo
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/search")}
-                  className="springy-bounce rounded-full bg-panel-2 px-7 py-3.5 text-sm font-bold text-paper hover:rotate-2 hover:scale-105 hover:bg-white/10"
-                >
-                  Buscar títulos
-                </button>
-              </div>
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="panel-wipe relative hidden min-h-[480px] overflow-hidden bg-accent lg:-ml-16 lg:block"
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/catalog")}
+              className="min-h-14 bg-ink px-6 text-lg font-extrabold text-white hover:bg-accent"
             >
-              <div className="speed-lines spin-slow absolute -inset-[60%]" />
-              <div className="seigaiha absolute inset-0" />
-
-              <span className="ink-in kanji absolute -right-6 -top-10 select-none text-[22rem] leading-none text-ground/20">
-                夢
-              </span>
-
-              <Sun
-                tone="white"
-                className="sun-rise absolute left-1/2 top-[6%] h-[58%] -translate-x-1/2"
-              />
-              <Torii className="torii-in absolute bottom-0 left-1/2 h-[64%] -translate-x-1/2 text-ground" />
-
-              {PETALS.map((petal) => (
-                <span
-                  key={petal.left}
-                  className="petal"
-                  style={{
-                    left: petal.left,
-                    width: petal.size,
-                    height: petal.size * 0.8,
-                    "--dur": petal.dur,
-                    "--delay": petal.delay,
-                    "--sway": petal.sway,
-                  }}
-                />
-              ))}
-
-              <div
-                ref={gonRef}
-                className="parallax absolute bottom-0 left-12 h-[88%]"
-              >
-                <div className="float h-full">
-                  <img
-                    src="/characters/gon.webp"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="rise-in h-full object-contain object-bottom [animation-delay:700ms]"
-                  />
-                </div>
-              </div>
-
-              <div
-                ref={narutoRef}
-                className="parallax absolute bottom-0 right-4 h-[78%]"
-              >
-                <div className="float h-full [animation-delay:-2.2s]">
-                  <img
-                    src="/characters/narutito.webp"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="rise-in h-full object-contain object-bottom [animation-delay:820ms]"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div
-          aria-hidden="true"
-          className="relative left-1/2 mb-10 w-screen -translate-x-1/2 overflow-hidden py-6"
-        >
-          <div className="-rotate-1 scale-105 bg-paper py-3">
-            <div className="marquee-track flex whitespace-nowrap">
-              {Array.from({ length: 6 }).flatMap((_, round) =>
-                TAPE.map((word) => (
-                  <span
-                    key={`${round}-${word}`}
-                    className="kanji flex items-center gap-8 pr-8 text-2xl text-ground"
-                  >
-                    {word}
-                    <span className="h-3 w-3 rotate-45 bg-accent" />
-                  </span>
-                )),
-              )}
-            </div>
+              Explorar catálogo
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/search")}
+              className="min-h-14 border-4 border-ink bg-white px-5 text-lg font-extrabold hover:bg-mist"
+            >
+              Buscar títulos
+            </button>
           </div>
         </div>
+      </div>
 
+      <div
+        aria-hidden="true"
+        className="overflow-hidden border-b-8 border-ink bg-white py-3"
+      >
+        <div className="marquee-track flex whitespace-nowrap">
+          {Array.from({ length: 6 }).flatMap((_, round) =>
+            TAPE.map((word) => (
+              <span
+                key={`${round}-${word}`}
+                className="manga flex items-center gap-8 pr-8 text-2xl"
+              >
+                {word}
+                <span className="h-3 w-3 rotate-45 bg-accent" />
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
         {!isLoadingAnime && !animeError && (
           <Spotlight titles={trendingAnime} onOpen={handleSelectTitle} />
         )}
 
         <section className="mt-14 space-y-4">
           <SectionHeader
-            title={`Más en emisión · ${currentSeasonLabel()}`}
+            title={`Más en emisión, ${currentSeasonLabel()}`}
             kanji="動"
             subtitle="Los animes de la temporada que se están emitiendo ahora, los más vistos primero."
             actionLabel="Ver catálogo"
@@ -313,7 +270,7 @@ const Home = () => {
           {isLoadingAnime ? (
             <TitleGridSkeleton count={10} />
           ) : animeError ? (
-            <div className="rounded-2xl bg-red-500/10 p-4 text-sm text-red-300">
+            <div className="rounded-2xl bg-red-100 p-4 text-sm text-red-800">
               {animeError}
             </div>
           ) : (
@@ -338,6 +295,7 @@ const Home = () => {
         <section className="mt-14 space-y-4">
           <SectionHeader
             title="Manga en publicación"
+            manga
             kanji="漫"
             subtitle="Los mangas que siguen publicando capítulos nuevos."
             actionLabel="Ver catálogo"
@@ -347,7 +305,7 @@ const Home = () => {
           {isLoadingManga ? (
             <TitleGridSkeleton count={10} />
           ) : mangaError ? (
-            <div className="rounded-2xl bg-red-500/10 p-4 text-sm text-red-300">
+            <div className="rounded-2xl bg-red-100 p-4 text-sm text-red-800">
               {mangaError}
             </div>
           ) : (
@@ -368,7 +326,10 @@ const Home = () => {
             </Rail>
           )}
         </section>
-        <section className="mt-14 space-y-4">
+      </div>
+
+      <section className="mt-14 border-y-8 border-ink bg-sakura py-12">
+        <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
           <SectionHeader
             title="Actividad de la comunidad"
             live
@@ -383,16 +344,16 @@ const Home = () => {
               {Array.from({ length: 2 }).map((_, index) => (
                 <div
                   key={index}
-                  className="animate-pulse rounded-2xl bg-panel p-4"
+                  className="animate-pulse rounded-2xl bg-mist p-4"
                 >
                   <div className="mb-4 flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-white/10" />
+                    <div className="h-10 w-10 rounded-full bg-ink/10" />
                     <div className="space-y-2">
-                      <div className="h-4 w-24 rounded bg-white/10" />
-                      <div className="h-3 w-16 rounded bg-white/10" />
+                      <div className="h-4 w-24 rounded bg-ink/10" />
+                      <div className="h-3 w-16 rounded bg-ink/10" />
                     </div>
                   </div>
-                  <div className="h-20 w-full rounded bg-white/10" />
+                  <div className="h-20 w-full rounded bg-ink/10" />
                 </div>
               ))}
             </div>
@@ -403,13 +364,12 @@ const Home = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl bg-panel p-5 text-sm text-zinc-400">
+            <div className="rounded-2xl bg-white p-5 text-sm text-ink-soft border-[3px] border-ink">
               Todavía no hay actividad para mostrar.
             </div>
           )}
-        </section>
-
-      </div>
+        </div>
+      </section>
 
       <TitleDetailModal
         isOpen={!!selectedTitle}

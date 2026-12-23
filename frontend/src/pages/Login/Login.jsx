@@ -93,7 +93,7 @@ const Login = () => {
         altText="¿No es tu cuenta?"
         altLabel="Volver"
         altTo="/login"
-        characters={["/characters/gojo.webp", "/characters/itachi.webp"]}
+        characters={["/characters/bruja.webp", "/characters/gato.webp"]}
       >
         <form onSubmit={handleMfaSubmit} className="mt-6 space-y-4">
           <input
@@ -104,11 +104,11 @@ const Login = () => {
             onChange={(e) => setMfaCode(e.target.value)}
             placeholder="123456"
             aria-label="Código de verificación"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-center font-mono text-2xl tracking-[0.3em] text-paper"
+            className="w-full rounded-xl bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.3em] text-ink"
           />
 
           {errorMessage && (
-            <div className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            <div className="rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
               {errorMessage}
             </div>
           )}
@@ -116,7 +116,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-paper disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isLoading ? "Verificando..." : "Verificar"}
           </button>
@@ -133,11 +133,11 @@ const Login = () => {
       altText="¿Todavía no tenés cuenta?"
       altLabel="Crear cuenta"
       altTo="/register"
-      characters={["/characters/gojo.webp", "/characters/itachi.webp"]}
+      characters={["/characters/bruja.webp", "/characters/gato.webp"]}
     >
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-2 block text-sm text-zinc-300" htmlFor="email">
+          <label className="mb-2 block text-sm text-ink-soft" htmlFor="email">
             Correo
           </label>
           <input
@@ -147,12 +147,12 @@ const Login = () => {
             value={form.email}
             onChange={handleChange}
             placeholder="tuemail@gmail.com"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-paper transition"
+            className="w-full rounded-xl bg-white px-4 py-3 text-ink transition"
           />
         </div>
         <div>
           <label
-            className="mb-2 block text-sm text-zinc-300"
+            className="mb-2 block text-sm text-ink-soft"
             htmlFor="password"
           >
             Contraseña
@@ -164,25 +164,25 @@ const Login = () => {
             value={form.password}
             onChange={handleChange}
             placeholder="********"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-paper transition"
+            className="w-full rounded-xl bg-white px-4 py-3 text-ink transition"
           />
         </div>
         {errorMessage && (
-          <div className="rounded-xl   bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="rounded-xl   bg-red-100 px-4 py-3 text-sm text-red-800">
             {errorMessage}
           </div>
         )}
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-paper transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-white transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading ? "Ingresando..." : "Ingresar"}
         </button>
         <p className="text-center text-sm">
           <Link
             to="/forgot-password"
-            className="text-zinc-400 transition hover:text-paper"
+            className="text-ink-soft transition hover:text-ink"
           >
             ¿Olvidaste tu contraseña?
           </Link>

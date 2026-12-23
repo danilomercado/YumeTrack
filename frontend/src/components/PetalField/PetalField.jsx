@@ -5,7 +5,7 @@ const PETALS = [
     dur: "16s",
     delay: "0s",
     sway: "60px",
-    tone: "bg-accent-soft",
+    tone: "bg-sakura",
   },
   {
     left: "17%",
@@ -13,7 +13,7 @@ const PETALS = [
     dur: "20s",
     delay: "6s",
     sway: "-50px",
-    tone: "bg-paper",
+    tone: "bg-sky",
   },
   {
     left: "29%",
@@ -21,7 +21,7 @@ const PETALS = [
     dur: "18s",
     delay: "3s",
     sway: "70px",
-    tone: "bg-accent-soft",
+    tone: "bg-sakura",
   },
   {
     left: "42%",
@@ -29,7 +29,7 @@ const PETALS = [
     dur: "22s",
     delay: "9s",
     sway: "-60px",
-    tone: "bg-paper",
+    tone: "bg-sky",
   },
   {
     left: "55%",
@@ -37,7 +37,7 @@ const PETALS = [
     dur: "17s",
     delay: "1.5s",
     sway: "55px",
-    tone: "bg-accent-soft",
+    tone: "bg-sakura",
   },
   {
     left: "68%",
@@ -45,7 +45,7 @@ const PETALS = [
     dur: "21s",
     delay: "11s",
     sway: "-45px",
-    tone: "bg-paper",
+    tone: "bg-sky",
   },
   {
     left: "80%",
@@ -53,7 +53,7 @@ const PETALS = [
     dur: "19s",
     delay: "4.5s",
     sway: "65px",
-    tone: "bg-accent-soft",
+    tone: "bg-sakura",
   },
   {
     left: "92%",
@@ -61,7 +61,7 @@ const PETALS = [
     dur: "23s",
     delay: "8s",
     sway: "-55px",
-    tone: "bg-paper",
+    tone: "bg-sky",
   },
 ];
 

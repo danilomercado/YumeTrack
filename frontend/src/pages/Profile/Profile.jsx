@@ -278,30 +278,30 @@ const Profile = () => {
 
   if (isLoading) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 text-paper">
-        <div className="animate-pulse rounded-2xl bg-panel p-8">
-          <div className="mb-3 h-4 w-36 rounded bg-white/10" />
-          <div className="h-3 w-24 rounded bg-white/10" />
+      <main className="mx-auto max-w-6xl px-4 py-10 text-ink">
+        <div className="animate-pulse rounded-2xl bg-mist p-8">
+          <div className="mb-3 h-4 w-36 rounded bg-ink/10" />
+          <div className="h-3 w-24 rounded bg-ink/10" />
         </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 text-paper">
+    <main className="mx-auto max-w-6xl px-4 py-10 text-ink">
       {successMessage && (
-        <div className="mb-6 rounded-xl bg-green-500/10 px-4 py-3 text-sm text-green-300">
+        <div className="mb-6 rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800">
           {successMessage}
         </div>
       )}
 
       {errorMessage && (
-        <div className="mb-6 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="mb-6 rounded-xl bg-red-100 px-4 py-3 text-sm text-red-800">
           {errorMessage}
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl bg-panel">
+      <section className="overflow-hidden rounded-2xl bg-white border-[3px] border-ink">
         <div className="h-28 bg-accent/25" />
         <div className="relative px-6 pb-8">
           <div className="-mt-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -318,7 +318,7 @@ const Profile = () => {
                   size="h-20 w-20"
                   text="text-3xl"
                 />
-                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-ground/70 text-[12px] font-bold text-paper opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-white/80 text-[12px] font-bold text-ink opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                   Cambiar
                 </span>
               </button>
@@ -328,7 +328,7 @@ const Profile = () => {
                   {profile?.userName || user?.userName || "Usuario"}
                 </h1>
 
-                <p className="mt-1 text-sm text-zinc-400">
+                <p className="mt-1 text-sm text-ink-soft">
                   {safeCreatedAt
                     ? `Miembro desde ${safeCreatedAt.toLocaleDateString()}`
                     : profile?.email || user?.email || "Perfil de YumeTrack"}
@@ -355,23 +355,23 @@ const Profile = () => {
           <div className="mt-6 flex flex-wrap gap-3">
             {/* <Link
               to={`/profile/${profile?.userName || user?.userName}`}
-              className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:opacity-90"
+              className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
             >
               Ver perfil público
             </Link> */}
 
             <Link
               to="/my-list"
-              className="rounded-xl bg-panel-2 px-4 py-2 text-sm font-medium text-paper transition hover:bg-white/10"
+              className="rounded-xl bg-mist px-4 py-2 text-sm font-medium text-ink transition hover:bg-sun"
             >
               Ir a mi lista
             </Link>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-panel-2 p-4">
+          <div className="mt-6 rounded-2xl bg-mist p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <p className="mt-1 text-sm text-zinc-400">
+                <p className="mt-1 text-sm text-ink-soft">
                   Esta bio se muestra en tu perfil público.
                 </p>
               </div>
@@ -380,7 +380,7 @@ const Profile = () => {
                 type="button"
                 onClick={handleSaveBio}
                 disabled={isSavingBio || !hasBioChanges}
-                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSavingBio
                   ? "Guardando..."
@@ -396,10 +396,10 @@ const Profile = () => {
               onChange={(event) => setBio(event.target.value)}
               maxLength={300}
               placeholder="Contá algo de vos, tus gustos o qué tipo de anime/manga te gusta..."
-              className="w-full rounded-2xl bg-ground px-4 py-3 text-sm text-paper placeholder:text-zinc-500"
+              className="w-full rounded-2xl bg-white px-4 py-3 text-sm text-ink placeholder:text-ink-soft"
             />
 
-            <div className="mt-2 flex items-center justify-between text-[13px] text-zinc-500">
+            <div className="mt-2 flex items-center justify-between text-[13px] text-ink-soft">
               <span>Máximo 300 caracteres</span>
               <span>{bio.length}/300</span>
             </div>
@@ -411,7 +411,7 @@ const Profile = () => {
 
       <section className="mt-8 grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="space-y-6">
-          <div className="rounded-2xl bg-panel p-4">
+          <div className="rounded-2xl bg-white p-4 border-[3px] border-ink">
             <div className="mt-4 grid grid-cols-2 gap-3">
               <SmallStat label="Total" value={total} />
               <SmallStat label="Favoritos" value={favorites} />
@@ -426,15 +426,15 @@ const Profile = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-panel p-4">
+          <div className="rounded-2xl bg-white p-4 border-[3px] border-ink">
             <div className="mb-4 flex items-center justify-between">
-              <span className="text-[13px] text-zinc-500">
+              <span className="text-[13px] text-ink-soft">
                 {favoriteTitles.length}
               </span>
             </div>
 
             {favoriteTitles.length === 0 ? (
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-ink-soft">
                 Todavía no tenés favoritos.
               </p>
             ) : (
@@ -442,7 +442,7 @@ const Profile = () => {
                 {favoriteTitles.map((title) => (
                   <div
                     key={title.id}
-                    className="overflow-hidden rounded-xl bg-ground"
+                    className="overflow-hidden rounded-xl bg-mist"
                   >
                     <img
                       src={title.posterImageUrl}
@@ -461,18 +461,18 @@ const Profile = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-panel p-4">
+        <div className="rounded-2xl bg-white p-4 border-[3px] border-ink">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="mt-1 text-2xl">Lo que otros ven</h2>
             </div>
-            <span className="text-sm text-zinc-400">
+            <span className="text-sm text-ink-soft">
               {titles.length} títulos
             </span>
           </div>
 
           {titles.length === 0 ? (
-            <div className="rounded-xl bg-ground p-4 text-zinc-400">
+            <div className="rounded-xl bg-mist p-4 text-ink-soft">
               Todavía no tenés títulos en tu lista.
             </div>
           ) : (
@@ -480,7 +480,7 @@ const Profile = () => {
               {titles.slice(0, 6).map((title) => (
                 <article
                   key={title.id}
-                  className="overflow-hidden rounded-2xl bg-ground"
+                  className="overflow-hidden rounded-2xl bg-mist"
                 >
                   <img
                     src={title.posterImageUrl}
@@ -495,7 +495,7 @@ const Profile = () => {
                       </h3>
 
                       {title.score !== null && title.score !== undefined && (
-                        <div className="rounded-xl bg-gold/15 px-2.5 py-1 text-[13px] font-bold text-gold">
+                        <div className="rounded-xl bg-sun px-2.5 py-1 text-[13px] font-bold text-ink">
                           ★ {title.score}
                         </div>
                       )}
@@ -510,7 +510,7 @@ const Profile = () => {
                     </div>
 
                     {title.notes && (
-                      <p className="line-clamp-3 text-sm text-zinc-400">
+                      <p className="line-clamp-3 text-sm text-ink-soft">
                         {title.notes}
                       </p>
                     )}
@@ -521,7 +521,7 @@ const Profile = () => {
           )}
         </div>
       </section>
-      <section className="mt-8 rounded-2xl bg-panel p-4">
+      <section className="mt-8 rounded-2xl bg-white p-4 border-[3px] border-ink">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="mt-1 text-2xl">Últimas reseñas</h2>
@@ -529,7 +529,7 @@ const Profile = () => {
         </div>
 
         {reviewItems.length === 0 ? (
-          <div className="rounded-xl bg-ground p-4 text-zinc-400">
+          <div className="rounded-xl bg-mist p-4 text-ink-soft">
             Todavía no escribiste ninguna reseña.
           </div>
         ) : (
@@ -541,24 +541,22 @@ const Profile = () => {
         )}
       </section>
       {followModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-2xl bg-panel">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 px-4">
+          <div className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-2xl bg-white border-[3px] border-ink">
             <div className="flex items-center justify-between   px-5 py-4">
-              <h3 className="text-lg font-bold text-paper">
-                {followModalTitle}
-              </h3>
+              <h3 className="text-lg font-bold text-ink">{followModalTitle}</h3>
               <button
                 onClick={() => setFollowModalOpen(false)}
-                className="text-zinc-400 hover:text-paper"
+                className="text-ink-soft hover:text-ink"
               >
                 ✕
               </button>
             </div>
             <div className="max-h-[65vh] overflow-y-auto p-4">
               {followModalLoading ? (
-                <p className="text-zinc-400 text-sm">Cargando...</p>
+                <p className="text-ink-soft text-sm">Cargando...</p>
               ) : followUsers.length === 0 ? (
-                <p className="text-zinc-400 text-sm">No hay usuarios.</p>
+                <p className="text-ink-soft text-sm">No hay usuarios.</p>
               ) : (
                 <div className="space-y-3">
                   {followUsers.map((followUser) => {
@@ -572,7 +570,7 @@ const Profile = () => {
                     return (
                       <div
                         key={followUser.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl bg-ground p-4"
+                        className="flex items-center justify-between gap-3 rounded-2xl bg-mist p-4"
                       >
                         <Link
                           to={`/profile/${followUser.userName}`}
@@ -587,10 +585,10 @@ const Profile = () => {
                               text="text-sm"
                             />
                             <div className="min-w-0">
-                              <p className="truncate font-semibold text-paper">
+                              <p className="truncate font-semibold text-ink">
                                 {followUser.userName}
                               </p>
-                              <p className="mt-0.5 truncate text-sm text-zinc-400">
+                              <p className="mt-0.5 truncate text-sm text-ink-soft">
                                 {followUser.bio || "Sin biografía"}
                               </p>
                             </div>
@@ -605,8 +603,8 @@ const Profile = () => {
                             disabled={isLoadingButton}
                             className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold ${
                               followUser.isFollowing
-                                ? "  bg-panel-2 text-paper"
-                                : "bg-accent   text-paper"
+                                ? "  bg-mist text-ink"
+                                : "bg-accent   text-white"
                             }`}
                           >
                             {isLoadingButton
@@ -644,27 +642,27 @@ const ProfileStat = ({ label, value, onClick }) => {
       type="button"
       onClick={onClick}
       disabled={!isClickable}
-      className={`min-w-[120px] rounded-2xl   bg-ground px-4 py-3 text-left  transition ${
-        isClickable ? "cursor-pointer  hover:bg-panel" : "cursor-default"
+      className={`min-w-[120px] rounded-2xl   bg-white px-4 py-3 text-left  transition ${
+        isClickable ? "cursor-pointer  hover:bg-sun" : "cursor-default"
       }`}
     >
-      <p className="text-2xl font-black text-paper">{value}</p>
-      <p className="text-[13px] text-zinc-400">{label}</p>
+      <p className="text-2xl font-black text-ink">{value}</p>
+      <p className="text-[13px] text-ink-soft">{label}</p>
     </button>
   );
 };
 
 const SmallStat = ({ label, value }) => (
-  <div className="rounded-xl bg-ground p-3">
-    <p className="text-lg font-bold text-paper">{value}</p>
-    <p className="text-[13px] text-zinc-400">{label}</p>
+  <div className="rounded-xl bg-mist p-3">
+    <p className="text-lg font-bold text-ink">{value}</p>
+    <p className="text-[13px] text-ink-soft">{label}</p>
   </div>
 );
 
 const Badge = ({ children, strong = false }) => (
   <span
     className={`rounded-full px-2.5 py-1 ${
-      strong ? "bg-accent/20 text-accent-soft" : "bg-panel-2 text-zinc-300"
+      strong ? "bg-accent/20 text-accent" : "bg-mist text-ink-soft"
     }`}
   >
     {children}
