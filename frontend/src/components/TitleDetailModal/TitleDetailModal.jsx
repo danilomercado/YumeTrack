@@ -274,7 +274,7 @@ const TitleDetailModal = ({ isOpen, onClose, title, isLoading, onAdd }) => {
               <div className="px-6 pb-6 sm:px-8">
                 <h3 className="mb-3 text-lg text-paper">Personajes</h3>
 
-                <ul className="rail -mx-6 flex snap-x gap-4 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8">
+                <ul className="carril-viejo -mx-6 flex snap-x gap-4 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8">
                   {characters.map((character, position) => (
                     <li
                       key={character.id}

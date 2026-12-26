@@ -400,13 +400,13 @@
     animation: heart-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .rail {
+  .carril-viejo {
     scrollbar-width: none;
     overscroll-behavior-x: contain;
     scroll-behavior: smooth;
   }
 
-  .rail::-webkit-scrollbar {
+  .carril-viejo::-webkit-scrollbar {
     display: none;
   }
 
