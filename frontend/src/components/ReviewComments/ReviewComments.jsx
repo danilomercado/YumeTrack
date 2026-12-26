@@ -293,19 +293,6 @@ const ReviewComments = ({ userTitleId }) => {
       .filter((c) => c.parentCommentId === id)
       .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
-  const shared = {
-    user,
-    deletingId,
-    setDeletingId,
-    composer,
-    onReply: handleReply,
-    onReact: handleReact,
-    onDelete: handleDelete,
-    onBlocked: (userId) =>
-      setComments((list) => list.filter((item) => item.userId !== userId)),
-    replyingId: replyTo?.commentId,
-  };
-
   // La caja de escritura va arriba para comentar y debajo del comentario al responder.
   const composer = (
     <div>
@@ -350,6 +337,19 @@ const ReviewComments = ({ userTitleId }) => {
       </div>
     </div>
   );
+
+  const shared = {
+    user,
+    deletingId,
+    setDeletingId,
+    composer,
+    onReply: handleReply,
+    onReact: handleReact,
+    onDelete: handleDelete,
+    onBlocked: (userId) =>
+      setComments((list) => list.filter((item) => item.userId !== userId)),
+    replyingId: replyTo?.commentId,
+  };
 
   return (
     <div className="space-y-5">
