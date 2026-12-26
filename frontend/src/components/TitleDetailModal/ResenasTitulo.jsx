@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Cara from "../../diseno/Cara";
 import { getTitleReviewsRequest } from "../../services/feedService";
-import Aviso from "./Aviso";
+import Aviso from "../../diseno/Aviso";
 import usePedido from "./usarPedido";
 
 const Lista = ({ resenas, onNavigate }) =>

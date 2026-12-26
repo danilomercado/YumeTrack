@@ -5,7 +5,7 @@ import Fondo from "../../diseno/Fondo";
 import Portada from "../../diseno/Portada";
 import EpisodeThread from "../EpisodeThread/EpisodeThread";
 import AgregarALista from "./AgregarALista";
-import Aviso from "./Aviso";
+import Aviso from "../../diseno/Aviso";
 import Barra from "./Barra";
 import Hoja from "./Hoja";
 import Personajes from "./Personajes";

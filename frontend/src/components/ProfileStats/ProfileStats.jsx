@@ -1,22 +1,71 @@
 import { useEffect, useState } from "react";
+import useCalma from "../../diseno/usarCalma";
+import useEntrada from "../../diseno/usarEntrada";
 import { getProfileStatsRequest } from "../../services/socialService";
+import repartirBarras from "./repartirBarras";
 
-const SEGMENTS = [
-  ["completed", "Completados", "bg-paper"],
-  ["watching", "En curso", "bg-accent"],
-  ["planned", "Pendientes", "bg-zinc-500"],
-  ["onHold", "En pausa", "bg-zinc-700"],
-  ["dropped", "Abandonados", "bg-zinc-800"],
+// Campo de la API, nombre y color (clase de yume.css).
+const ESTADOS = [
+  ["completed", "Completados", "c"],
+  ["watching", "En curso", "v"],
+  ["planned", "Pendientes", "p"],
+  ["onHold", "En pausa", "s"],
+  ["dropped", "Abandonados", "x"],
 ];
 
-const Figure = ({ label, value }) => (
-  <div className="rounded-2xl bg-panel-2 p-4">
-    <p className="font-display text-3xl text-paper">{value}</p>
-    <p className="mt-1 text-[13px] text-zinc-400">{label}</p>
-  </div>
-);
+// Alturas del diseño: solo dan ritmo, cada barra es un título.
+const ALTOS = [92, 100, 86, 96, 90, 100, 82];
 
-// Resumen de la lista de un usuario: cuánto vio, cómo califica, qué está haciendo.
+const Numeros = ({ stats }) => {
+  const seccion = useEntrada(true, useCalma());
+  const presentes = ESTADOS.filter(([campo]) => stats[campo] > 0);
+  const barras = repartirBarras(presentes.map(([campo]) => stats[campo]));
+  const resumen = presentes
+    .map(([campo, nombre]) => `${stats[campo]} ${nombre.toLowerCase()}`)
+    .join(", ");
+
+  return (
+    <section ref={seccion} className="sec w num">
+      <h2>En números</h2>
+      <div className="est" role="img" aria-label={resumen}>
+        {presentes.flatMap(([campo, , clase], n) =>
+          Array.from({ length: barras[n] }, (_, i) => (
+            <i
+              key={`${campo}-${i}`}
+              className={clase}
+              style={{ "--h": `${ALTOS[(i * 3 + barras[n]) % 7]}%` }}
+            />
+          )),
+        )}
+      </div>
+      <ul className="lg">
+        {presentes.map(([campo, nombre, clase]) => (
+          <li key={campo}>
+            <i className={clase} />
+            {nombre} <b>{stats[campo]}</b>
+          </li>
+        ))}
+      </ul>
+      <div className="tri">
+        <p>
+          <b>{stats.averageScore !== null ? `★ ${stats.averageScore}` : "–"}</b>
+          Nota promedio
+        </p>
+        <p>
+          <b>{stats.reviews}</b>Reseñas
+        </p>
+        <p>
+          <b>{stats.anime}</b>Anime
+        </p>
+        <p>
+          <b>{stats.manga}</b>Manga
+        </p>
+      </div>
+    </section>
+  );
+};
+
+// Resumen de la lista de alguien. Sin datos, o si falla el pedido, no se muestra.
 const ProfileStats = ({ username }) => {
   const [stats, setStats] = useState(null);
 
@@ -38,53 +87,7 @@ const ProfileStats = ({ username }) => {
 
   if (!stats || stats.total === 0) return null;
 
-  return (
-    <section className="rise-in mt-8 rounded-2xl bg-panel p-6">
-      <h2 className="text-2xl text-paper">En números</h2>
-
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Figure label="Títulos" value={stats.total} />
-        <Figure label="Completados" value={stats.completed} />
-        <Figure
-          label="Nota promedio"
-          value={stats.averageScore !== null ? `★ ${stats.averageScore}` : "–"}
-        />
-        <Figure label="Reseñas" value={stats.reviews} />
-      </div>
-
-      <div
-        className="mt-6 flex h-3 overflow-hidden rounded-full bg-ground"
-        role="img"
-        aria-label="Estado de la lista"
-      >
-        {SEGMENTS.map(([key, label, tone]) =>
-          stats[key] > 0 ? (
-            <div
-              key={key}
-              title={`${label}: ${stats[key]}`}
-              className={tone}
-              style={{ width: `${(stats[key] / stats.total) * 100}%` }}
-            />
-          ) : null,
-        )}
-      </div>
-
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-zinc-300">
-        {SEGMENTS.filter(([key]) => stats[key] > 0).map(
-          ([key, label, tone]) => (
-            <li key={key} className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${tone}`} />
-              {label} · {stats[key]}
-            </li>
-          ),
-        )}
-      </ul>
-
-      <p className="mt-4 text-[13px] text-zinc-400">
-        {stats.anime} anime · {stats.manga} manga
-      </p>
-    </section>
-  );
+  return <Numeros stats={stats} />;
 };
 
 export default ProfileStats;

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useToast } from "../../context/ToastContext";
 import { addListItemRequest, getMyListsRequest } from "../../services/communityService";
-import Aviso from "./Aviso";
+import Aviso from "../../diseno/Aviso";
 import usePedido from "./usarPedido";
 
 // Suma el título a una de tus listas compartibles.

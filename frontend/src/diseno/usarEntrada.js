@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-// Los tomos se abren una sola vez, cuando la sección entra en pantalla. `hay`
-// dice si ya llegaron. Devuelve el `ref` de la sección.
-export default function useTomos(hay, quieto) {
+// Anima una sección una sola vez, cuando entra en pantalla (`pre` y después `in`).
+// `hay` dice si ya llegó su contenido. Devuelve el `ref` de la sección.
+export default function useEntrada(hay, quieto) {
   const seccion = useRef(null);
   const anima = !quieto && Boolean(window.IntersectionObserver);
 

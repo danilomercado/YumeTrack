@@ -8,7 +8,7 @@ import {
   getEpisodeCommentsRequest,
 } from "../../services/communityService";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
-import Aviso from "../TitleDetailModal/Aviso";
+import Aviso from "../../diseno/Aviso";
 import usePedido from "../TitleDetailModal/usarPedido";
 
 const Comentario = ({ comentario, propio, onBorrar, onNavigate }) => (

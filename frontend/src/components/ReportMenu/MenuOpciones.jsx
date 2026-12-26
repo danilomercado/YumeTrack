@@ -6,20 +6,29 @@ import { Puntos } from "../../diseno/iconos";
 import Panel from "../../diseno/Panel";
 import { followUserRequest, unfollowUserRequest } from "../../services/followService";
 import { blockUserRequest } from "../../services/socialService";
-import ModalDenuncia from "../ReportMenu/ModalDenuncia";
+import ModalDenuncia from "./ModalDenuncia";
 
-// Tres puntos de una reseña ajena: seguir a quien la escribió, denunciarla o
-// bloquear.
-const MenuResena = ({ item, onBloqueado }) => {
+// Tres puntos sobre algo ajeno: denunciarlo o bloquear a la persona. Con
+// `conSeguir`, además permite seguirla.
+// targetType: "review" | "user"
+const MenuOpciones = ({
+  targetType,
+  targetId,
+  userId,
+  userName,
+  conSeguir = false,
+  siguiendoInicial = false,
+  onBloqueado,
+}) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [abierto, setAbierto] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [denunciando, setDenunciando] = useState(false);
-  const [siguiendo, setSiguiendo] = useState(Boolean(item.isFollowingAuthor));
+  const [siguiendo, setSiguiendo] = useState(Boolean(siguiendoInicial));
   const [ocupado, setOcupado] = useState(false);
-  const nombre = item.userName || "Usuario";
+  const nombre = userName || "Usuario";
 
   const abrir = () => {
     if (!isAuthenticated) {
@@ -38,9 +47,9 @@ const MenuResena = ({ item, onBloqueado }) => {
     setOcupado(true);
     try {
       if (antes) {
-        await unfollowUserRequest(item.userId);
+        await unfollowUserRequest(userId);
       } else {
-        await followUserRequest(item.userId);
+        await followUserRequest(userId);
         toast(`Ahora seguís a ${nombre}`);
       }
     } catch (error) {
@@ -54,7 +63,7 @@ const MenuResena = ({ item, onBloqueado }) => {
   const bloquear = async () => {
     setOcupado(true);
     try {
-      await blockUserRequest(item.userId);
+      await blockUserRequest(userId);
       toast(`Bloqueaste a ${nombre}`);
       cerrar();
       onBloqueado();
@@ -93,7 +102,7 @@ const MenuResena = ({ item, onBloqueado }) => {
           </div>
         ) : (
           <div className="usl">
-            {item.userId && (
+            {conSeguir && userId && (
               <button type="button" className="btn gl" disabled={ocupado} onClick={seguir}>
                 {siguiendo ? `Dejar de seguir a ${nombre}` : `Seguir a ${nombre}`}
               </button>
@@ -108,7 +117,7 @@ const MenuResena = ({ item, onBloqueado }) => {
             >
               Denunciar
             </button>
-            {item.userId && (
+            {userId && (
               <button type="button" className="btn gl" onClick={() => setConfirmando(true)}>
                 Bloquear a {nombre}
               </button>
@@ -119,8 +128,8 @@ const MenuResena = ({ item, onBloqueado }) => {
 
       {denunciando && (
         <ModalDenuncia
-          targetType="review"
-          targetId={item.userTitleId}
+          targetType={targetType}
+          targetId={targetId}
           onCerrar={() => setDenunciando(false)}
         />
       )}
@@ -128,4 +137,4 @@ const MenuResena = ({ item, onBloqueado }) => {
   );
 };
 
-export default MenuResena;
+export default MenuOpciones;

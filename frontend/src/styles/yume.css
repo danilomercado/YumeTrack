@@ -191,3 +191,18 @@ body{margin:0;background:#0b0b0c}html{-webkit-tap-highlight-color:transparent;-w
 .yt .eph+.snd{margin:0 0 8px}.yt .snd input{min-width:0}.yt .stp button:disabled{opacity:.4;cursor:default}.yt .scr .vac{padding:12px 0}.yt .alista select{flex:1;width:auto;min-width:0;max-width:22em}
 .yt .stp button,.yt .stp input{transition:all 0s}
 .yt .cm>i.cara{color:inherit}
+/* mi lista: lo que el diseño no dibujó (sin guardar, contador, recargar, guardar con la edición cerrada, barra continua, cargando) */
+.yt .sg{color:var(--soft);font-weight:700;font-size:15px}.yt .cuenta{color:var(--mut);font-weight:500}.recargar{justify-content:flex-end;margin-top:20px}.yt .iac .btn.red{background:var(--red)}.yt .eps i.continua{border-radius:6px}.yt .it.carga{height:268px;border-radius:32px}.yt button.icv{transition:all 0s;text-align:start}.yt button.icv:active{transform:scale(.97)}
+@media(max-width:760px){.yt .iac{flex-wrap:wrap}}
+/* perfiles: nombres largos, inicial grande en la tarjeta, bio del perfil ajeno y su reseña bajo cada portada */
+.yt .pft{min-width:0}.yt .pft h1,.yt .tb b{overflow-wrap:anywhere}.yt .pft h1.largo{font-size:clamp(40px,6.4vw,104px)}.yt .pft h1.muy{font-size:clamp(34px,4.4vw,72px)}.yt .tb b.largo{font-size:32px}.yt .tb b.muy{font-size:23px}.tb{padding-inline:14px}.yt .avt i.cara{font-size:64px}.yt .pft .acerca{max-width:36em;margin-top:18px;font-weight:700;overflow-wrap:anywhere}.yt .tcg.carga{height:auto;border-radius:26px;box-shadow:none}.publica{min-width:0}.publica .card{width:100%}.yt .publica .opinion{margin-top:10px;color:#d4d4d8;font-size:15px;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.usl .us b,.usl .us small{overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:760px){.yt .pft .acerca{margin:0 0 24px;text-align:center}.yt .pft .ib{flex:none}}
+@media(min-width:761px){.revs{grid-auto-rows:290px}}@media(min-width:1680px){.revs{grid-auto-rows:340px}}@media(min-width:2200px){.revs{grid-auto-rows:420px}}
+/* elegir foto: portadas en el primer paso, la elegida marcada y el pie siempre a mano */
+.yt .fts .cv{display:block;aspect-ratio:.705;border-radius:14px;overflow:hidden;background:var(--pan2)}.yt .fts small{overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.yt .fts button{display:block;min-width:0;align-self:start}.yt .fts [aria-pressed=true] .cara{box-shadow:0 0 0 4px var(--red)}.yt .fts .carga{height:auto;aspect-ratio:.705}.fpie{position:sticky;bottom:-20px;margin:14px -20px -20px;padding:14px 20px 20px;background:rgb(28 28 31);justify-content:space-between}
+/* el nombre largo en la tarjeta chica del celular acostado */
+@media(max-height:520px) and (min-width:500px){.yt .pft h1.largo{font-size:36px}.yt .pft h1.muy{font-size:28px}.yt .tb b.largo{font-size:19px}.yt .tb b.muy{font-size:14px}}
+@media(max-width:374px){.yt .fts{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:374px){.fpie{flex-wrap:nowrap;gap:8px}.yt .fpie .btn{padding:0 16px;font-size:15px}.yt .tb b.largo{font-size:27px}.yt .tb b.muy{font-size:19px}}
+/* el menú del perfil se ve sobre el rojo; un título largo no se come el selector de fotos */
+.yt .pft .ib{background:rgb(255 255 255/.18)}.yt .p-foto header h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

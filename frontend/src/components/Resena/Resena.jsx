@@ -6,7 +6,7 @@ import Fondo from "../../diseno/Fondo";
 import MeGusta from "../../diseno/MeGusta";
 import { toggleLikeRequest } from "../../services/feedService";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
-import MenuResena from "./MenuResena";
+import MenuOpciones from "../ReportMenu/MenuOpciones";
 
 // Reseña sobre el fondo del título. Tocarla abre el detalle con sus comentarios.
 const Resena = ({ item }) => {
@@ -20,7 +20,10 @@ const Resena = ({ item }) => {
 
   const nombre = item.userName || "Usuario";
   const detalle = `/reviews/${item.userTitleId}`;
-  const esPropia = Boolean(user?.id) && user.id === item.userId;
+  // El inicio de sesión no trae el id: también se reconoce por el nombre.
+  const esPropia =
+    (Boolean(user?.id) && user.id === item.userId) ||
+    (Boolean(user?.userName) && user.userName.toLowerCase() === nombre.toLowerCase());
   const comentarios = item.commentsCount ?? 0;
 
   const darMeGusta = async () => {
@@ -63,7 +66,17 @@ const Resena = ({ item }) => {
           </small>
         </p>
         <div className="acc">
-          {!esPropia && <MenuResena item={item} onBloqueado={() => setOculta(true)} />}
+          {!esPropia && (
+            <MenuOpciones
+              targetType="review"
+              targetId={item.userTitleId}
+              userId={item.userId}
+              userName={nombre}
+              conSeguir
+              siguiendoInicial={item.isFollowingAuthor}
+              onBloqueado={() => setOculta(true)}
+            />
+          )}
           <MeGusta activo={marcada} cantidad={cantidad} onCambiar={darMeGusta} />
         </div>
       </div>

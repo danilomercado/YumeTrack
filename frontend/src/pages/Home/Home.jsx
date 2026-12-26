@@ -2,10 +2,12 @@ import { useMemo } from "react";
 import Resena from "../../components/Resena/Resena";
 import TitleDetailModal from "../../components/TitleDetailModal/TitleDetailModal";
 import useFicha from "../../components/TitleDetailModal/usarFicha";
+import Aviso from "../../diseno/Aviso";
 import Carril from "../../diseno/Carril";
 import Libro from "../../diseno/Libro";
 import Tarjeta from "../../diseno/Tarjeta";
 import useCalma from "../../diseno/usarCalma";
+import useEntrada from "../../diseno/usarEntrada";
 import { getTrendingMangaRequest, getTrendingTitlesRequest } from "../../services/titleService";
 import { currentSeasonLabel } from "../../utils/currentSeason";
 import Cinta from "./Cinta";
@@ -13,7 +15,6 @@ import Escena from "./Escena";
 import TituloSeccion from "./TituloSeccion";
 import useActividad from "./usarActividad";
 import useTitulos from "./usarTitulos";
-import useTomos from "./usarTomos";
 
 const DESTACADOS = 6;
 
@@ -24,17 +25,6 @@ const pedirManga = () => getTrendingMangaRequest(10);
 const Cargando = ({ cuantas, children }) => (
   <div role="status" aria-label="Cargando">
     {children(Array.from({ length: cuantas }, (_, i) => i))}
-  </div>
-);
-
-const Aviso = ({ texto, onReintentar }) => (
-  <div className="vac" role={onReintentar ? "alert" : undefined}>
-    <p>{texto}</p>
-    {onReintentar && (
-      <button type="button" className="btn gl" onClick={onReintentar}>
-        Reintentar
-      </button>
-    )}
   </div>
 );
 
@@ -108,7 +98,7 @@ const Home = () => {
 
   const destacados = useMemo(() => anime.titulos.slice(0, DESTACADOS), [anime.titulos]);
   const enEmision = anime.titulos.slice(DESTACADOS);
-  const tomos = useTomos(manga.titulos.length > 0, useCalma());
+  const tomos = useEntrada(manga.titulos.length > 0, useCalma());
 
   return (
     <>
