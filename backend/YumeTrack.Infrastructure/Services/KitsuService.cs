@@ -11,15 +11,21 @@ namespace YumeTrack.Infrastructure.Services
         private readonly HttpClient _httpClient;
         private readonly ITranslationService _translationService;
         private readonly IMemoryCache _cache;
+        private readonly FeaturedCoverResolver _covers;
         private const int KitsuMaxLimit = 20;
         private const int TranslatedSynopsisCount = 6;
         private static readonly TimeSpan ListCacheDuration = TimeSpan.FromMinutes(10);
 
-        public KitsuService(HttpClient httpClient, ITranslationService translationService, IMemoryCache cache)
+        public KitsuService(
+            HttpClient httpClient,
+            ITranslationService translationService,
+            IMemoryCache cache,
+            FeaturedCoverResolver covers)
         {
             _httpClient = httpClient;
             _translationService = translationService;
             _cache = cache;
+            _covers = covers;
         }
 
         public async Task<List<TitleSearchResultDto>> SearchTitlesAsync(string query)
@@ -62,14 +68,20 @@ namespace YumeTrack.Infrastructure.Services
             return await TranslateSynopsesAsync(combined, "anime", cancellationToken);
         }
 
-        // El destacado de inicio muestra las primeras sinopsis: se traducen al español
-        // (con caché en base de datos) sobre una copia, sin tocar la lista cacheada.
+        // El destacado de inicio muestra las primeras sinopsis y fondos: se traducen al
+        // español (con caché en base de datos) y se elige un fondo nítido sobre una copia,
+        // sin tocar la lista cacheada.
         private async Task<List<TitleSearchResultDto>> TranslateSynopsesAsync(
             List<TitleSearchResultDto> titles,
             string mediaType,
             CancellationToken cancellationToken)
         {
             var translated = new List<TitleSearchResultDto>(titles.Count);
+
+            // Los fondos se piden en paralelo; la traducción usa la base y va en orden.
+            var covers = await Task.WhenAll(titles
+                .Take(TranslatedSynopsisCount)
+                .Select(title => _covers.ResolveAsync(title.Id, title.CoverImage, cancellationToken)));
 
             for (var position = 0; position < titles.Count; position++)
             {
@@ -88,8 +100,8 @@ namespace YumeTrack.Infrastructure.Services
                     Synopsis = await _translationService.GetTranslatedSynopsisAsync(
                         title.Id.ToString(), mediaType, title.Synopsis, "es", cancellationToken),
                     PosterImage = title.PosterImage,
-                    CoverImage = title.CoverImage,
-                    CoverIsSmall = title.CoverIsSmall,
+                    CoverImage = covers[position].Url,
+                    CoverIsSmall = covers[position].IsSmall,
                     PosterImageLarge = title.PosterImageLarge,
                     TitleJa = title.TitleJa,
                     MediaType = title.MediaType,

@@ -12,7 +12,7 @@ public class KitsuServiceTests
         {"data":[{"id":"1","attributes":{"canonicalTitle":"Cowboy Bebop","status":"finished","episodeCount":26}}]}
         """;
 
-    private static KitsuService CreateService(FakeHttpHandler handler, IMemoryCache cache)
+    private static KitsuService CreateService(FakeHttpHandler handler, IMemoryCache cache, FakeHttpHandler? coverHandler = null)
     {
         var translation = new TranslationService(
             new HttpClient(handler), TestHelpers.CreateConfig(), TestHelpers.CreateDb(), NullLogger<TranslationService>.Instance);
@@ -20,7 +20,14 @@ public class KitsuServiceTests
         return new KitsuService(
             new HttpClient(handler) { BaseAddress = new Uri("https://kitsu.test/api/edge/") },
             translation,
-            cache);
+            cache,
+            new FeaturedCoverResolver(
+                new HttpClient(coverHandler ?? new FakeHttpHandler(_ => Ok("""{"data":{}}""")))
+                {
+                    BaseAddress = new Uri("https://kitsu.test/api/edge/")
+                },
+                cache,
+                NullLogger<FeaturedCoverResolver>.Instance));
     }
 
     private static HttpResponseMessage Ok(string body) =>
@@ -139,6 +146,28 @@ public class KitsuServiceTests
         Assert.Equal("カウボーイビバップ", result.TitleJa);
         Assert.Equal("Finalizado", result.Status);
         Assert.Equal("1998-04-03", result.StartDate);
+    }
+
+    [Fact]
+    public async Task Featured_GetAMeasuredCoverAndTheOtherTitlesDoNot()
+    {
+        var items = string.Join(",", Enumerable.Range(1, 7).Select(id =>
+            $$"""{"id":"{{id}}","attributes":{"canonicalTitle":"T{{id}}","coverImage":{"original":"https://media.kitsu.app/{{id}}.png" } } }"""));
+        var handler = new FakeHttpHandler(_ => Ok($$"""{"data":[{{items}}]}"""));
+        var coverHandler = new FakeHttpHandler(_ => FeaturedCoverResolverTests.Image(1920));
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 50 });
+        var service = CreateService(handler, cache, coverHandler);
+
+        var featured = await service.GetTrendingAnimeAsync(7);
+        var searched = await service.SearchTitlesAsync("x");
+        await service.GetTrendingAnimeAsync(7);
+
+        Assert.All(featured.Take(6), t => Assert.False(t.CoverIsSmall));
+        Assert.Equal("https://media.kitsu.app/1.png", featured[0].CoverImage);
+        Assert.Null(featured[6].CoverIsSmall);
+        Assert.All(searched, t => Assert.Null(t.CoverIsSmall));
+        // Un pedido por cada uno de los 6; la segunda vuelta sale del caché.
+        Assert.Equal(6, coverHandler.Calls);
     }
 
     [Fact]
