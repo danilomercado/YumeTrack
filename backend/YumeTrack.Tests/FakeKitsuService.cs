@@ -9,6 +9,11 @@ internal sealed class FakeKitsuService : IKitsuService
 {
     public KitsuAnimeDto? Detail { get; init; }
 
+    public Func<string, string, TitleExtrasDto>? Extras { get; init; }
+
+    public Task<TitleExtrasDto> GetTitleExtrasAsync(string id, string mediaType, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Extras!(id, mediaType));
+
     public Task<KitsuAnimeDto?> GetAnimeByIdAsync(string id, CancellationToken cancellationToken = default) =>
         Task.FromResult(Detail);
 

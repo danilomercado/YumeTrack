@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
+using YumeTrack.Application.DTOs.Kitsu;
 using YumeTrack.Infrastructure.Services;
 
 namespace YumeTrack.Tests;
@@ -168,6 +169,54 @@ public class KitsuServiceTests
         Assert.All(searched, t => Assert.Null(t.CoverIsSmall));
         // Un pedido por cada uno de los 6; la segunda vuelta sale del caché.
         Assert.Equal(6, coverHandler.Calls);
+    }
+
+    [Theory]
+    [InlineData("anime", "anime/1")]
+    [InlineData("Manga", "manga/1")]
+    public async Task Extras_ReadCoverAndJapaneseTitleWithoutTranslating(string mediaType, string path)
+    {
+        const string detail = """
+            {"data":{"id":"1","attributes":{"synopsis":"Space","titles":{"ja_jp":"ビバップ"},"coverImage":{"original":"https://media.kitsu.app/c.jpg"}}}}
+            """;
+        var urls = new List<string>();
+        var handler = new FakeHttpHandler(request =>
+        {
+            urls.Add(request.RequestUri!.ToString());
+            return Ok(detail);
+        });
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10 });
+
+        var extras = await CreateService(handler, cache).GetTitleExtrasAsync("1", mediaType);
+
+        Assert.Equal(new TitleExtrasDto("https://media.kitsu.app/c.jpg", "ビバップ"), extras);
+        // Un solo pedido: nada de traducir la sinopsis.
+        Assert.Equal($"https://kitsu.test/api/edge/{path}", Assert.Single(urls));
+    }
+
+    [Fact]
+    public async Task Extras_OfAMissingTitle_AreEmpty()
+    {
+        var handler = new FakeHttpHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10 });
+
+        var extras = await CreateService(handler, cache).GetTitleExtrasAsync("1", "anime");
+
+        Assert.Equal(new TitleExtrasDto(null, null), extras);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests, "{}")]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "{}")]
+    [InlineData(HttpStatusCode.OK, "<html>")]
+    [InlineData(HttpStatusCode.OK, "{}")]
+    public async Task Extras_ThrowOnTemporaryFailures(HttpStatusCode status, string body)
+    {
+        var handler = new FakeHttpHandler(_ => new HttpResponseMessage(status) { Content = new StringContent(body) });
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10 });
+        var service = CreateService(handler, cache);
+
+        await Assert.ThrowsAnyAsync<Exception>(() => service.GetTitleExtrasAsync("1", "anime"));
     }
 
     [Fact]

@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using YumeTrack.Application.DTOs.Kitsu;
 using YumeTrack.Application.DTOs.UserTitles;
@@ -252,6 +253,25 @@ namespace YumeTrack.Infrastructure.Services
                 AbsoluteExpirationRelativeToNow = ListCacheDuration
             });
             return result;
+        }
+
+        public async Task<TitleExtrasDto> GetTitleExtrasAsync(
+            string id,
+            string mediaType,
+            CancellationToken cancellationToken = default)
+        {
+            var kind = mediaType.Equals("manga", StringComparison.OrdinalIgnoreCase) ? "manga" : "anime";
+            using var response = await _httpClient.GetAsync($"{kind}/{id}", cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return new TitleExtrasDto(null, null);
+
+            response.EnsureSuccessStatusCode();
+
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+            var attributes = document.RootElement.GetProperty("data").GetProperty("attributes");
+
+            return new TitleExtrasDto(GetCoverImage(attributes), GetJapaneseTitle(attributes));
         }
 
         private async Task<KitsuAnimeDto?> GetTitleByIdAsync(

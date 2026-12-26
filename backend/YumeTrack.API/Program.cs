@@ -119,6 +119,10 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddHttpClient<ITranslationService, TranslationService>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// En los tests no corre: saldría a la red a completar fondos.
+if (!builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddHostedService<TitleCoverBackfill>();
+
 var jwtKey = builder.Configuration["JwtSettings:Key"];
 
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
