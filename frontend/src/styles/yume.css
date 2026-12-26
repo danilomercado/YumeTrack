@@ -176,5 +176,5 @@ body{margin:0;background:#0b0b0c}html{-webkit-tap-highlight-color:transparent;-w
 .yt .ms{min-height:0}.yt .ms p{white-space:pre-line;overflow-wrap:anywhere}.ms small{display:block;text-align:right;font-size:13px;opacity:.7}.yt .ms .btn{justify-self:center;min-height:44px;font-size:15.5px}.yt .ms .vac{padding:40px 10px;text-align:center}
 .yt .snd textarea{min-width:0;max-height:128px;resize:none;border-radius:26px}
 .yt .nl button>span{grid-template-columns:minmax(0,1fr)}.yt .nl button>span>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.busca{display:flex;gap:10px;margin-bottom:12px}.yt .busca input{min-width:0}.preg{display:grid;gap:12px;margin-bottom:12px;padding:16px;border-radius:26px;background:var(--pan)}.yt .preg .btn{min-height:44px;padding:0 18px;font-size:15.5px}
+.busca{display:flex;gap:10px;margin-bottom:12px}.yt .busca input{min-width:0}.yt .busca .btn{padding:0 16px}.preg{display:grid;gap:12px;margin-bottom:12px;padding:16px;border-radius:26px;background:var(--pan)}.yt .preg .btn{min-height:44px;padding:0 18px;font-size:15.5px}
 .yt p.nota{margin:0 0 8px 6px;color:var(--mut);font-size:14.5px}.yt .us>.quien{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}

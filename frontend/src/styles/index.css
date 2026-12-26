@@ -505,6 +505,12 @@
   padding-top: calc(90px + env(safe-area-inset-top));
 }
 
+/* El menú fijo toma el ancho de la página: si una grilla vieja se desborda en un
+   celular angosto, el menú queda cortado. */
+.vieja:not(:has(> .yt)) .grid > * {
+  min-width: 0;
+}
+
 /* Tarjeta de póster: el póster es la tarjeta. El título vive debajo, sin panel. */
 .poster {
   position: relative;
