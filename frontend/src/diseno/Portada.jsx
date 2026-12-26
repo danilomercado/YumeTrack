@@ -1,11 +1,13 @@
 import useFuentes from "./usarFuentes";
 
 // Portada de un título dentro de su marco; sin imagen, el recuadro con 夢.
-const Portada = ({ fuentes, alt = "", className = "cv" }) => {
+// `como` cambia la etiqueta del marco (un botón, por ejemplo).
+const Portada = ({ fuentes, alt = "", className = "cv", como = "span", ...resto }) => {
+  const Marco = como;
   const [src, fallar] = useFuentes(fuentes);
 
   return (
-    <span className={className}>
+    <Marco className={className} {...resto}>
       {src ? (
         <img
           src={src}
@@ -20,7 +22,7 @@ const Portada = ({ fuentes, alt = "", className = "cv" }) => {
           夢
         </span>
       )}
-    </span>
+    </Marco>
   );
 };
 
