@@ -44,6 +44,23 @@ public class TitleCoverTests
         }
     }
 
+    [Fact]
+    public async Task NewTitles_DoNotStoreSignedUrls()
+    {
+        const string signed = "https://kitsu-production-media.s3.us-west-002.backblazeb2.com/c.jpg?X-Amz-Expires=900";
+        using var listDb = TestHelpers.CreateDb();
+        using var resolverDb = TestHelpers.CreateDb();
+
+        await new UserTitleService(listDb, Kitsu(signed, "ビバップ")).AddAsync(1, new CreateUserTitleDto { KitsuId = 1 });
+        await new TitleResolver(resolverDb, Kitsu(signed, "ビバップ")).GetOrCreateAsync(1, "anime");
+
+        foreach (var title in new[] { Assert.Single(listDb.Titles), Assert.Single(resolverDb.Titles) })
+        {
+            Assert.Null(title.CoverImageUrl);
+            Assert.Equal("ビバップ", title.TitleJa);
+        }
+    }
+
     [Theory]
     [InlineData(Cover, Cover)]
     [InlineData("", null)]

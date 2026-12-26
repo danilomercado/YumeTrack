@@ -5,10 +5,26 @@ namespace YumeTrack.Infrastructure.Services
     {
         public const int CoverImageUrlMaxLength = 1000;
         public const int TitleJaMaxLength = 300;
+        private static readonly string[] ImageHosts = ["media.kitsu.app", "media.kitsu.io"];
+
+        public static bool IsKitsuImage(string? url) =>
+            Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+            uri.Scheme == Uri.UriSchemeHttps &&
+            ImageHosts.Contains(uri.Host);
 
         // "" significa "Kitsu no tiene fondo"; null queda para "todavía no se preguntó".
-        public static string Cover(string? url) =>
-            url is { Length: <= CoverImageUrlMaxLength } ? url : "";
+        // Kitsu a veces manda URLs firmadas de otro host que vencen en minutos: esas
+        // no se guardan y quedan en null para volver a preguntar.
+        public static string? Cover(string? url)
+        {
+            if (string.IsNullOrEmpty(url))
+                return "";
+
+            if (!IsKitsuImage(url))
+                return null;
+
+            return url.Length <= CoverImageUrlMaxLength ? url : "";
+        }
 
         public static string? Japanese(string? title)
         {

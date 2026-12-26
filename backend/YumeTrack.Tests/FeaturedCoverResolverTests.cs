@@ -2,8 +2,10 @@ using System.Buffers.Binary;
 using System.Net;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Internal;
 using Microsoft.Extensions.Logging.Abstractions;
+using YumeTrack.Infrastructure.DependencyInjection;
 using YumeTrack.Infrastructure.Services;
 
 namespace YumeTrack.Tests;
@@ -173,6 +175,155 @@ public class FeaturedCoverResolverTests
         await resolver.ResolveAsync(1, Own, CancellationToken.None);
 
         Assert.Equal(1, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.Gone)]
+    public async Task MissingImage_IsNotSentAndIsNotATemporaryFailure(HttpStatusCode status)
+    {
+        var handler = new FakeHttpHandler(request => request.RequestUri!.Host == "media.kitsu.app"
+            ? new HttpResponseMessage(status)
+            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":{}}""") });
+        var clock = new FakeClock();
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10, Clock = clock });
+        var resolver = Create(handler, cache);
+
+        var result = await resolver.ResolveAsync(1, Own, CancellationToken.None);
+        clock.UtcNow = clock.UtcNow.AddMinutes(6);
+        await resolver.ResolveAsync(1, Own, CancellationToken.None);
+
+        Assert.Equal(new FeaturedCover(null, true), result);
+        Assert.Equal(2, handler.Calls);
+    }
+
+    [Fact]
+    public async Task ImageServerError_KeepsTheCoverAsBackup()
+    {
+        var handler = new FakeHttpHandler(request => request.RequestUri!.Host == "media.kitsu.app"
+            ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":{}}""") });
+        var clock = new FakeClock();
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10, Clock = clock });
+        var resolver = Create(handler, cache);
+
+        var result = await resolver.ResolveAsync(1, Own, CancellationToken.None);
+        clock.UtcNow = clock.UtcNow.AddMinutes(6);
+        await resolver.ResolveAsync(1, Own, CancellationToken.None);
+
+        Assert.Equal(new FeaturedCover(Own, true), result);
+        Assert.Equal(4, handler.Calls);
+    }
+
+    [Fact]
+    public async Task SharpCoverFoundAfterAFailure_StaysCachedForHours()
+    {
+        const string prequel = "https://media.kitsu.app/prequel.png";
+        var included = $"{Link("prequel", "anime", 2)},{Media("anime", 2, prequel, null)}";
+        var handler = new FakeHttpHandler(request => request.RequestUri!.ToString() switch
+        {
+            Own => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable),
+            prequel => Image(1920),
+            _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent($$"""{"included":[{{included}}]}""") }
+        });
+        var clock = new FakeClock();
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10, Clock = clock });
+        var resolver = Create(handler, cache);
+
+        var result = await resolver.ResolveAsync(1, Own, CancellationToken.None);
+        clock.UtcNow = clock.UtcNow.AddHours(23);
+        await resolver.ResolveAsync(1, Own, CancellationToken.None);
+
+        Assert.Equal(new FeaturedCover(prequel, false), result);
+        Assert.Equal(3, handler.Calls);
+    }
+
+    private sealed class HangingHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            throw new InvalidOperationException("No debería llegar acá.");
+        }
+    }
+
+    [Fact]
+    public async Task SilentServer_TimesOutWithTheOwnCoverAsSmall()
+    {
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10 });
+        var resolver = new FeaturedCoverResolver(
+            new HttpClient(new HangingHandler()) { BaseAddress = new Uri("https://kitsu.test/api/edge/") },
+            cache,
+            NullLogger<FeaturedCoverResolver>.Instance)
+        {
+            TitleTimeout = TimeSpan.FromMilliseconds(100)
+        };
+
+        var result = await resolver.ResolveAsync(1, Own, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(3));
+
+        Assert.Equal(new FeaturedCover(Own, true), result);
+    }
+
+    // Imagen enorme de un servidor que ignora Range; cuenta lo que se llega a leer.
+    private sealed class CountingStream : Stream
+    {
+        private const int Size = 4 * 1024 * 1024;
+
+        public int BytesRead { get; private set; }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var read = Math.Min(count, Size - BytesRead);
+            BytesRead += read;
+            return read;
+        }
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => BytesRead; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task Images_AreAskedByRangeAndReadUpTo64KbEvenIfIgnored()
+    {
+        var stream = new CountingStream();
+        string? range = null;
+        var handler = new FakeHttpHandler(request =>
+        {
+            if (request.RequestUri!.Host != "media.kitsu.app")
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":{}}""") };
+
+            range = request.Headers.Range?.ToString();
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(stream) };
+        });
+
+        await ResolveAsync(handler);
+
+        Assert.Equal("bytes=0-65535", range);
+        Assert.Equal(64 * 1024, stream.BytesRead);
+    }
+
+    [Fact]
+    public void RegisteredClient_DoesNotFollowRedirects()
+    {
+        using var services = new ServiceCollection()
+            .AddLogging()
+            .AddInfrastructure(TestHelpers.CreateConfig())
+            .BuildServiceProvider();
+
+        var handler = services.GetRequiredService<IHttpMessageHandlerFactory>()
+            .CreateHandler(nameof(FeaturedCoverResolver));
+
+        while (handler is DelegatingHandler delegating)
+            handler = delegating.InnerHandler!;
+
+        Assert.False(Assert.IsType<HttpClientHandler>(handler).AllowAutoRedirect);
     }
 
     [Fact]

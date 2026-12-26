@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
@@ -15,14 +16,15 @@ namespace YumeTrack.Infrastructure.Services
         private const int MinPosterWidth = 1600;
         private const int HeaderBytes = 64 * 1024;
         private static readonly string[] RelatedRoles = ["prequel", "adaptation"];
-        private static readonly string[] ImageHosts = ["media.kitsu.app", "media.kitsu.io"];
-        private static readonly TimeSpan TitleTimeout = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan CacheDuration = TimeSpan.FromHours(24);
         private static readonly TimeSpan DegradedCacheDuration = TimeSpan.FromMinutes(5);
 
         private readonly HttpClient _httpClient;
         private readonly IMemoryCache _cache;
         private readonly ILogger<FeaturedCoverResolver> _logger;
+
+        // Tope de espera por título; los tests lo acortan.
+        public TimeSpan TitleTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
         public FeaturedCoverResolver(HttpClient httpClient, IMemoryCache cache, ILogger<FeaturedCoverResolver> logger)
         {
@@ -67,7 +69,8 @@ namespace YumeTrack.Infrastructure.Services
             _cache.Set(cacheKey, result, new MemoryCacheEntryOptions
             {
                 Size = 1,
-                AbsoluteExpirationRelativeToNow = search.Failed ? DegradedCacheDuration : CacheDuration
+                AbsoluteExpirationRelativeToNow =
+                    sharp is null && search.Failed ? DegradedCacheDuration : CacheDuration
             });
 
             return result;
@@ -75,7 +78,7 @@ namespace YumeTrack.Infrastructure.Services
 
         private async Task<FeaturedCover?> TryCoverAsync(string? url, Search search, CancellationToken cancellationToken)
         {
-            if (!IsKitsuImage(url))
+            if (!TitleFields.IsKitsuImage(url))
                 return null;
 
             search.SmallCover ??= url;
@@ -87,7 +90,7 @@ namespace YumeTrack.Infrastructure.Services
 
         private async Task<FeaturedCover?> TryPosterAsync(string? url, Search search, CancellationToken cancellationToken)
         {
-            if (!IsKitsuImage(url))
+            if (!TitleFields.IsKitsuImage(url))
                 return null;
 
             return await ReadWidthAsync(url!, search, cancellationToken) >= MinPosterWidth
@@ -160,11 +163,6 @@ namespace YumeTrack.Infrastructure.Services
                 ? original.GetString()
                 : null;
 
-        private static bool IsKitsuImage(string? url) =>
-            Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
-            uri.Scheme == Uri.UriSchemeHttps &&
-            ImageHosts.Contains(uri.Host);
-
         // Ancho real de la imagen, leyendo como máximo los primeros 64 KB.
         private async Task<int?> ReadWidthAsync(string url, Search search, CancellationToken cancellationToken)
         {
@@ -173,6 +171,15 @@ namespace YumeTrack.Infrastructure.Services
 
             using var response = await _httpClient.SendAsync(
                 request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+
+            // Una imagen que ya no existe no sirve ni de respaldo, y no es una falla temporal.
+            if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
+            {
+                if (search.SmallCover == url)
+                    search.SmallCover = null;
+
+                return null;
+            }
 
             if (!response.IsSuccessStatusCode)
             {

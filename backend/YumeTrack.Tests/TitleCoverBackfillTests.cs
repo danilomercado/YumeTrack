@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -70,6 +71,67 @@ public class TitleCoverBackfillTests
         Assert.Equal([null, Cover, "", "", Cover, null], titles.Select(t => t.CoverImageUrl));
         Assert.Equal("ビバップ", titles[1].TitleJa);
         Assert.Equal(updatedAt, titles[1].UpdatedAt);
+    }
+
+    private static TitleCoverBackfill Backfill(ServiceProvider services) =>
+        new(services.GetRequiredService<IServiceScopeFactory>(), NullLogger<TitleCoverBackfill>.Instance);
+
+    [Fact]
+    public async Task SignedUrl_LeavesTheCoverPendingAndStoresTheJapaneseTitle()
+    {
+        var kitsu = new FakeKitsuService
+        {
+            Extras = (_, _) => new TitleExtrasDto("https://s3.backblazeb2.com/c.jpg?X-Amz-Expires=900", "ビバップ")
+        };
+        using var services = Services(kitsu);
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Titles.Add(NewTitle("1"));
+        await db.SaveChangesAsync();
+
+        await Backfill(services).CompleteAsync(TimeSpan.Zero, CancellationToken.None);
+
+        var title = await db.Titles.AsNoTracking().SingleAsync();
+        Assert.Null(title.CoverImageUrl);
+        Assert.Equal("ビバップ", title.TitleJa);
+    }
+
+    [Fact]
+    public async Task DatabaseFailure_DoesNotEscapeTheBackgroundService()
+    {
+        using var services = new ServiceCollection()
+            .AddScoped<AppDbContext>(_ => throw new InvalidOperationException("sin base"))
+            .BuildServiceProvider();
+        using var backfill = Backfill(services);
+
+        await backfill.StartAsync(CancellationToken.None);
+        await backfill.ExecuteTask!;
+
+        Assert.True(backfill.ExecuteTask.IsCompletedSuccessfully);
+    }
+
+    [Fact]
+    public void IsRegisteredOutsideTheTestingEnvironment()
+    {
+        var registered = false;
+        using var factory = new ApiFactory();
+        using var production = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Production");
+            builder.ConfigureServices(services =>
+            {
+                var backfill = services.SingleOrDefault(d => d.ImplementationType == typeof(TitleCoverBackfill));
+                registered = backfill?.ServiceType == typeof(IHostedService);
+
+                // Se saca antes de arrancar: saldría a la red.
+                if (backfill is not null)
+                    services.Remove(backfill);
+            });
+        });
+
+        _ = production.Services;
+
+        Assert.True(registered);
     }
 
     [Fact]

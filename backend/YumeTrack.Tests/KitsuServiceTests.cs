@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using YumeTrack.Application.DTOs.Kitsu;
+using YumeTrack.Application.DTOs.UserTitles;
 using YumeTrack.Infrastructure.Services;
 
 namespace YumeTrack.Tests;
@@ -169,6 +170,24 @@ public class KitsuServiceTests
         Assert.All(searched, t => Assert.Null(t.CoverIsSmall));
         // Un pedido por cada uno de los 6; la segunda vuelta sale del caché.
         Assert.Equal(6, coverHandler.Calls);
+    }
+
+    [Fact]
+    public async Task Featured_DoNotModifyTheCachedList()
+    {
+        var handler = new FakeHttpHandler(_ => Ok(KitsuWithImages));
+        var coverHandler = new FakeHttpHandler(request => request.RequestUri!.Host == "media.kitsu.app"
+            ? new HttpResponseMessage(HttpStatusCode.NotFound)
+            : Ok("""{"data":{}}"""));
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10 });
+
+        var featured = (await CreateService(handler, cache, coverHandler).GetTrendingAnimeAsync(1)).Single();
+
+        var key = cache.Keys.OfType<string>().Single(k => k.StartsWith("kitsu:Anime:"));
+        var cached = cache.Get<List<TitleSearchResultDto>>(key)!.Single();
+        Assert.Null(featured.CoverImage);
+        Assert.Equal("https://media.kitsu.app/cover.jpg", cached.CoverImage);
+        Assert.Null(cached.CoverIsSmall);
     }
 
     [Theory]
