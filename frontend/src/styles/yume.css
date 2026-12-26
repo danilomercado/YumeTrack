@@ -161,3 +161,9 @@ body{margin:0;background:#0b0b0c}html{-webkit-tap-highlight-color:transparent;-w
 /* agregados para la app */
 .yt img.cara{object-fit:cover;object-position:top}
 @media(pointer:coarse){.yt input,.yt select,.yt textarea{font-size:max(16px,1em)}}
+/* inicial en lugar de foto, fotos en listas y portada que no está */
+.yt i.cara{background:var(--red);color:#fff;display:grid;place-items:center;font-weight:900}.yt .nl img.cara,.yt .us img.cara{width:44px;height:44px}
+.yt .sincv{width:100%;height:100%;display:grid;place-items:center;background:var(--pan2);color:#6d6d74;font:900 56px/1 "Zen Kaku Gothic New",sans-serif}
+/* la tarjeta y el tomo son botones: abren la ficha sin cambiar de ruta */
+.yt button.card,.yt button.book{display:flex;flex-direction:column;text-align:left}
+.yt .panel:focus{outline:0}
