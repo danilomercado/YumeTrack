@@ -16,7 +16,7 @@ const TitleGrid = ({ titles = [], onSelectTitle }) => {
           key={`${title.mediaType}-${title.id}`}
           index={index}
           title={title}
-          onClick={() => onSelectTitle(title)}
+          onClick={(event) => onSelectTitle(title, event.currentTarget)}
         />
       ))}
     </div>

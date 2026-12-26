@@ -1,13 +1,13 @@
 import { useState } from "react";
 
 // Foto redonda de una persona; sin foto (o si no carga), la inicial sobre rojo.
-const Cara = ({ nombre, src }) => {
+const Cara = ({ nombre, src, clase }) => {
   const [rota, setRota] = useState(null);
 
   if (src && rota !== src) {
     return (
       <img
-        className="cara"
+        className={clase ? `cara ${clase}` : "cara"}
         src={src}
         alt=""
         loading="lazy"
@@ -19,7 +19,7 @@ const Cara = ({ nombre, src }) => {
   }
 
   return (
-    <i className="cara" aria-hidden="true">
+    <i className={clase ? `cara ${clase}` : "cara"} aria-hidden="true">
       {(nombre || "?").charAt(0).toUpperCase()}
     </i>
   );

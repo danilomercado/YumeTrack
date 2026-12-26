@@ -3,15 +3,11 @@ import PageBanner from "../../components/PageBanner/PageBanner";
 import SectionHeader from "../../components/SectionHeader/SectionHeader";
 import TitleGrid from "../../components/TitleGrid/TitleGrid";
 import TitleDetailModal from "../../components/TitleDetailModal/TitleDetailModal";
+import useFicha from "../../components/TitleDetailModal/usarFicha";
 import {
   getCatalogTitlesRequest,
   getCatalogMangaRequest,
-  getTitleDetailRequest,
 } from "../../services/titleService";
-import {
-  createUserTitleRequest,
-  USER_TITLE_STATUS,
-} from "../../services/userTitleService";
 import {
   getGlobalFeedRequest,
   getFollowingFeedRequest,
@@ -73,9 +69,7 @@ const Catalog = () => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState("");
 
-  const [selectedTitle, setSelectedTitle] = useState(null);
-  const [titleDetail, setTitleDetail] = useState(null);
-  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
+  const { abrirFicha, ficha } = useFicha();
 
   const isCatalogTab = activeTab === "anime" || activeTab === "manga";
   const isFeedTab = activeTab === "global" || activeTab === "following";
@@ -173,41 +167,6 @@ const Catalog = () => {
     }
   };
 
-  const handleSelectTitle = async (title) => {
-    try {
-      setSelectedTitle(title);
-      setTitleDetail(null);
-      setIsLoadingDetail(true);
-
-      const detail = await getTitleDetailRequest(title.id, title.mediaType);
-      setTitleDetail(detail);
-    } catch (err) {
-      console.error("Error cargando detalle:", err);
-      setTitleDetail(null);
-    } finally {
-      setIsLoadingDetail(false);
-    }
-  };
-
-  const handleCloseModal = () => {
-    setSelectedTitle(null);
-    setTitleDetail(null);
-  };
-
-  const handleAddToList = async (title, options = {}) => {
-    if (!isAuthenticated) {
-      navigate("/login");
-      return;
-    }
-
-    await createUserTitleRequest({
-      kitsuId: title.id,
-      mediaType: title.mediaType?.toLowerCase() || "anime",
-      status: options.status ?? USER_TITLE_STATUS.PLANNED,
-      isFavorite: options.isFavorite ?? false,
-    });
-  };
-
   const renderTabButton = (tabKey, label) => {
     const isActive = activeTab === tabKey;
 
@@ -287,7 +246,7 @@ const Catalog = () => {
           ) : isCatalogTab ? (
             <>
               {titles.length > 0 ? (
-                <TitleGrid titles={titles} onSelectTitle={handleSelectTitle} />
+                <TitleGrid titles={titles} onSelectTitle={abrirFicha} />
               ) : (
                 <div className="rounded-2xl bg-panel p-6 text-sm text-zinc-400">
                   {currentTabConfig.emptyMessage}
@@ -338,13 +297,7 @@ const Catalog = () => {
         </section>
       </div>
 
-      <TitleDetailModal
-        isOpen={!!selectedTitle}
-        onClose={handleCloseModal}
-        title={titleDetail || selectedTitle}
-        isLoading={isLoadingDetail}
-        onAdd={handleAddToList}
-      />
+      <TitleDetailModal {...ficha} />
     </main>
   );
 };

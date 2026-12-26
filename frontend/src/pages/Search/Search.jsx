@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import PageBanner from "../../components/PageBanner/PageBanner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import TitleGrid from "../../components/TitleGrid/TitleGrid";
 import TitleDetailModal from "../../components/TitleDetailModal/TitleDetailModal";
+import useFicha from "../../components/TitleDetailModal/usarFicha";
 import { searchTitlesRequest } from "../../services/searchService";
-import { getTitleDetailRequest } from "../../services/titleService";
 import {
   createUserTitleRequest,
   USER_TITLE_STATUS,
@@ -15,19 +15,15 @@ import { searchUsersRequest } from "../../services/publicService";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 const Search = () => {
   useDocumentTitle("Buscar");
-  const { isAuthenticated, user } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [query, setQuery] = useState("");
   const [titles, setTitles] = useState([]);
   const [users, setUsers] = useState([]);
-  const [selectedTitle, setSelectedTitle] = useState(null);
-  const [titleDetail, setTitleDetail] = useState(null);
+  const { abrirFicha, ficha } = useFicha();
   const [isLoading, setIsLoading] = useState(false);
-  const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [addingMap, setAddingMap] = useState({});
 
   useEffect(() => {
     const trimmedQuery = query.trim();
@@ -100,28 +96,6 @@ const Search = () => {
     );
   }, [users, user]);
 
-  const handleOpenDetail = async (item) => {
-    try {
-      setSelectedTitle(item);
-      setTitleDetail(null);
-      setIsDetailLoading(true);
-      setErrorMessage("");
-
-      const detail = await getTitleDetailRequest(item.id, item.mediaType);
-      setTitleDetail(detail);
-    } catch (error) {
-      console.error("Error al obtener detalle:", error);
-      setErrorMessage("No se pudo cargar el detalle del título.");
-    } finally {
-      setIsDetailLoading(false);
-    }
-  };
-
-  const handleCloseDetail = () => {
-    setSelectedTitle(null);
-    setTitleDetail(null);
-  };
-
   const handleAddToList = async (item, options = {}) => {
     const kitsuId = Number(item?.id);
 
@@ -129,19 +103,9 @@ const Search = () => {
       throw new Error("No se pudo obtener el id del título.");
     }
 
-    if (!isAuthenticated) {
-      navigate("/login");
-      return;
-    }
-
     try {
       setErrorMessage("");
       setSuccessMessage("");
-
-      setAddingMap((prev) => ({
-        ...prev,
-        [kitsuId]: true,
-      }));
 
       const response = await createUserTitleRequest({
         kitsuId,
@@ -167,11 +131,6 @@ const Search = () => {
         setErrorMessage(message);
         throw new Error(message);
       }
-    } finally {
-      setAddingMap((prev) => ({
-        ...prev,
-        [kitsuId]: false,
-      }));
     }
   };
 
@@ -271,18 +230,11 @@ const Search = () => {
             </span>
           </div>
 
-          <TitleGrid titles={titles} onSelectTitle={handleOpenDetail} />
+          <TitleGrid titles={titles} onSelectTitle={abrirFicha} />
         </section>
       )}
 
-      <TitleDetailModal
-        isOpen={!!selectedTitle}
-        title={titleDetail || selectedTitle}
-        isLoading={isDetailLoading}
-        onClose={handleCloseDetail}
-        onAdd={handleAddToList}
-        isAdding={!!addingMap[Number((titleDetail || selectedTitle)?.id)]}
-      />
+      <TitleDetailModal {...ficha} onAdd={handleAddToList} />
     </main>
   );
 };

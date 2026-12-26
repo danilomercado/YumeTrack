@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import Resena from "../../components/Resena/Resena";
 import TitleDetailModal from "../../components/TitleDetailModal/TitleDetailModal";
+import useFicha from "../../components/TitleDetailModal/usarFicha";
 import Carril from "../../diseno/Carril";
 import Libro from "../../diseno/Libro";
 import Tarjeta from "../../diseno/Tarjeta";
@@ -11,7 +12,6 @@ import Cinta from "./Cinta";
 import Escena from "./Escena";
 import TituloSeccion from "./TituloSeccion";
 import useActividad from "./usarActividad";
-import useFicha from "./usarFicha";
 import useTitulos from "./usarTitulos";
 import useTomos from "./usarTomos";
 
@@ -153,7 +153,6 @@ const Home = () => {
         </section>
       </main>
 
-      {/* La ficha todavía usa Tailwind: va afuera de `.yt`. */}
       <TitleDetailModal {...ficha} />
     </>
   );

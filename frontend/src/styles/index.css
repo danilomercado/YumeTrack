@@ -315,16 +315,6 @@
     animation: heart-pop 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .carril-viejo {
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    scroll-behavior: smooth;
-  }
-
-  .carril-viejo::-webkit-scrollbar {
-    display: none;
-  }
-
   @keyframes sun-rise {
     from {
       opacity: 0;
