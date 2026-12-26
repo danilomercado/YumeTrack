@@ -75,6 +75,72 @@ public class KitsuServiceTests
         Assert.Contains("filter[status]=current", urls[0]);
     }
 
+    private const string KitsuWithImages = """
+        {"data":[{"id":"1","attributes":{"canonicalTitle":"Cowboy Bebop","synopsis":"Space","titles":{"en_jp":"Cowboy Bebop","ja_jp":"カウボーイビバップ"},
+        "coverImage":{"original":"https://media.kitsu.app/cover.jpg","large":"https://media.kitsu.app/cover_large.jpg"},
+        "posterImage":{"medium":"https://media.kitsu.app/poster.jpg","large":"https://media.kitsu.app/poster_large.jpg"}}}]}
+        """;
+
+    private const string KitsuWithoutImages = """
+        {"data":[{"id":"1","attributes":{"canonicalTitle":"Sin fondo","titles":{"ja_jp":null,"en":"Sin fondo"},"coverImage":null,"posterImage":null}}]}
+        """;
+
+    private static async Task<T> WithServiceAsync<T>(string body, Func<KitsuService, Task<T>> action)
+    {
+        using var cache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10 });
+        return await action(CreateService(new FakeHttpHandler(_ => Ok(body)), cache));
+    }
+
+    [Fact]
+    public async Task List_ReadsCoverLargePosterAndJapaneseTitle()
+    {
+        var result = (await WithServiceAsync(KitsuWithImages, s => s.SearchTitlesAsync("bebop"))).Single();
+
+        Assert.Equal("https://media.kitsu.app/cover.jpg", result.CoverImage);
+        Assert.Equal("https://media.kitsu.app/poster_large.jpg", result.PosterImageLarge);
+        Assert.Equal("カウボーイビバップ", result.TitleJa);
+        Assert.Null(result.CoverIsSmall);
+    }
+
+    [Fact]
+    public async Task List_ToleratesNullImagesAndNullJapaneseTitle()
+    {
+        var result = (await WithServiceAsync(KitsuWithoutImages, s => s.SearchTitlesAsync("x"))).Single();
+
+        Assert.Equal("Sin fondo", result.Title);
+        Assert.Null(result.CoverImage);
+        Assert.Null(result.PosterImage);
+        Assert.Null(result.PosterImageLarge);
+        Assert.Null(result.TitleJa);
+    }
+
+    [Fact]
+    public async Task Featured_KeepTheNewFieldsAfterTranslation()
+    {
+        var result = (await WithServiceAsync(KitsuWithImages, s => s.GetTrendingAnimeAsync(1))).Single();
+
+        Assert.Equal("https://media.kitsu.app/cover.jpg", result.CoverImage);
+        Assert.Equal("https://media.kitsu.app/poster_large.jpg", result.PosterImageLarge);
+        Assert.Equal("カウボーイビバップ", result.TitleJa);
+    }
+
+    [Fact]
+    public async Task Detail_ReturnsCoverJapaneseTitleStatusAndStartDate()
+    {
+        const string detail = """
+            {"data":{"id":"1","attributes":{"canonicalTitle":"Cowboy Bebop","status":"finished","startDate":"1998-04-03",
+            "titles":{"ja_jp":"カウボーイビバップ"},"coverImage":{"large":"https://media.kitsu.app/cover_large.jpg"},"posterImage":null}}}
+            """;
+
+        var result = await WithServiceAsync(detail, s => s.GetAnimeByIdAsync("1"));
+
+        Assert.NotNull(result);
+        Assert.Equal("https://media.kitsu.app/cover_large.jpg", result.CoverImage);
+        Assert.Equal("カウボーイビバップ", result.TitleJa);
+        Assert.Equal("Finalizado", result.Status);
+        Assert.Equal("1998-04-03", result.StartDate);
+    }
+
     [Fact]
     public async Task FailedResponses_AreNotCached()
     {
