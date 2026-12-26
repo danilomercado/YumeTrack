@@ -57,7 +57,7 @@ const AppRouter = () => {
 
       <ErrorBoundary>
         <Suspense fallback={<PageFallback />}>
-          <div key={location.pathname} className="page-enter">
+          <div key={location.pathname} className="page-enter vieja">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />

@@ -167,3 +167,7 @@ body{margin:0;background:#0b0b0c}html{-webkit-tap-highlight-color:transparent;-w
 /* la tarjeta y el tomo son botones: abren la ficha sin cambiar de ruta */
 .yt button.card,.yt button.book{display:flex;flex-direction:column;text-align:left}
 .yt .panel:focus{outline:0}
+/* menú sin sesión, salir desde el pie en celular, avisos de error y del servidor, y cargando */
+.yt .nr .btn{min-height:44px;padding:0 18px;border-radius:22px}.yt .fg .salir{min-height:40px;text-align:left;color:var(--mut)}@media(min-width:1081px){.yt .fg .salir{display:none}}
+.yt .toast{z-index:120}.yt .toast.espera{z-index:119}.yt .toast.error{background:var(--deep)}
+.cargas{display:grid;gap:10px}.carga{height:62px;border-radius:20px;background:var(--pan2);animation:carga 1.2s ease-in-out infinite alternate}@keyframes carga{from{opacity:.5}}.yt .panel .vac{padding:12px 10px}

@@ -12,13 +12,13 @@ const ServerWakingBanner = () => {
 
   if (!isWaking) return null;
 
+  // Aviso fijo hasta que el servidor responda.
   return (
-    <div
-      role="status"
-      className="bg-accent/10 px-4 py-2 text-center text-[13px] text-accent-soft"
-    >
-      Despertando el servidor… el hosting gratuito puede tardar hasta 30
-      segundos en responder la primera vez.
+    <div className="yt">
+      <div className="toast glass espera on" role="status">
+        Despertando el servidor… el hosting gratuito puede tardar hasta 30
+        segundos en responder la primera vez.
+      </div>
     </div>
   );
 };
