@@ -127,7 +127,6 @@
       animation: none;
     }
 
-    .petal-page,
     .speed-lines {
       display: none;
     }
@@ -178,12 +177,6 @@
     }
   }
 
-  /* Sin fill "forwards": al terminar, el elemento vuelve a sus estilos
-     normales y :active / hover siguen funcionando. */
-  .page-enter {
-    animation: fade-up 240ms var(--ease-snap) backwards;
-  }
-
   .stagger-item {
     animation: pop-up 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     animation-delay: calc(var(--i, 0) * 30ms);
@@ -211,26 +204,6 @@
   @keyframes marquee {
     to {
       transform: translateX(-50%);
-    }
-  }
-
-  @keyframes drift {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, -10vh, 0) rotate(0deg);
-    }
-    10% {
-      opacity: 0.55;
-    }
-    50% {
-      transform: translate3d(var(--sway), 50vh, 0) rotate(240deg);
-    }
-    90% {
-      opacity: 0.55;
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(0, 110vh, 0) rotate(480deg);
     }
   }
 
@@ -264,15 +237,6 @@
       rgb(255 255 255 / 0.13) 0 2deg,
       transparent 2deg 9deg
     );
-  }
-
-  /* Pétalos que cruzan toda la página, por detrás de las ventanas. */
-  .petal-page {
-    position: absolute;
-    top: 0;
-    border-radius: 100% 0 100% 0;
-    opacity: 0;
-    animation: drift var(--dur) linear var(--delay) infinite;
   }
 
   /* Rebote al pasar el mouse: solo con puntero real. */

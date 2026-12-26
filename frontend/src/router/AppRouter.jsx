@@ -3,7 +3,6 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import ServerWakingBanner from "../components/ServerWakingBanner/ServerWakingBanner";
-import PetalField from "../components/PetalField/PetalField";
 import Footer from "../components/Footer/Footer";
 import ChatDock from "../components/ChatDock/ChatDock";
 import ErrorBoundary from "../components/ErrorBoundary/ErrorBoundary";
@@ -51,13 +50,12 @@ const AppRouter = () => {
 
   return (
     <>
-      <PetalField />
       <Navbar />
       <ServerWakingBanner />
 
       <ErrorBoundary>
         <Suspense fallback={<PageFallback />}>
-          <div key={location.pathname} className="page-enter vieja">
+          <div key={location.pathname} className="vieja">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
