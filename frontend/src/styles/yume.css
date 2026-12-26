@@ -171,3 +171,10 @@ body{margin:0;background:#0b0b0c}html{-webkit-tap-highlight-color:transparent;-w
 .yt .nr .btn{min-height:44px;padding:0 18px;border-radius:22px}.yt .fg .salir{min-height:40px;text-align:left;color:var(--mut)}@media(min-width:1081px){.yt .fg .salir{display:none}}
 .yt .toast{z-index:120}.yt .toast.espera{z-index:119}.yt .toast.error{background:var(--deep)}
 .cargas{display:grid;gap:10px}.carga{height:62px;border-radius:20px;background:var(--pan2);animation:carga 1.2s ease-in-out infinite alternate}@keyframes carga{from{opacity:.5}}.yt .panel .vac{padding:12px 10px}
+/* chat: el hilo se desliza y el campo queda a la vista, también con el teclado abierto */
+.yt .p-chat{display:flex;flex-direction:column}.p-chat h2{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.yt .panel header .btn{min-height:44px;padding:0 18px;border-radius:22px;font-size:15.5px}
+.yt .ms{min-height:0}.yt .ms p{white-space:pre-line;overflow-wrap:anywhere}.ms small{display:block;text-align:right;font-size:13px;opacity:.7}.yt .ms .btn{justify-self:center;min-height:44px;font-size:15.5px}.yt .ms .vac{padding:40px 10px;text-align:center}
+.yt .snd textarea{min-width:0;max-height:128px;resize:none;border-radius:26px}
+.yt .nl button>span{grid-template-columns:minmax(0,1fr)}.yt .nl button>span>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.busca{display:flex;gap:10px;margin-bottom:12px}.yt .busca input{min-width:0}.preg{display:grid;gap:12px;margin-bottom:12px;padding:16px;border-radius:26px;background:var(--pan)}.yt .preg .btn{min-height:44px;padding:0 18px;font-size:15.5px}
+.yt p.nota{margin:0 0 8px 6px;color:var(--mut);font-size:14.5px}.yt .us>.quien{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}

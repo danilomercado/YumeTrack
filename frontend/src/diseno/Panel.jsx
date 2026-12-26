@@ -41,6 +41,13 @@ const Ventana = ({
     };
   }, [abierto]);
 
+  // Si lo que tenía el foco desaparece (cambio de vista), el foco queda en el panel.
+  useEffect(() => {
+    if (abierto && document.activeElement === document.body) {
+      panel.current.focus({ preventScroll: true });
+    }
+  });
+
   useEffect(() => {
     if (!abierto) return undefined;
 
