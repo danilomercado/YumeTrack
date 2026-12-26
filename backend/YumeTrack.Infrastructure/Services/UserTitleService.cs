@@ -46,6 +46,8 @@ namespace YumeTrack.Infrastructure.Services
                     CanonicalTitle = kitsuData.Title,
                     Synopsis = kitsuData.Synopsis,
                     PosterImageUrl = kitsuData.PosterImage,
+                    CoverImageUrl = TitleFields.Cover(kitsuData.CoverImage),
+                    TitleJa = TitleFields.Japanese(kitsuData.TitleJa),
                     MediaType = kitsuData.MediaType,
                     EpisodeCount = kitsuData.EpisodeCount,
                     ChapterCount = kitsuData.ChapterCount
@@ -131,6 +133,9 @@ namespace YumeTrack.Infrastructure.Services
                     Notes = ut.Notes,
                     CanonicalTitle = ut.Title.CanonicalTitle,
                     PosterImageUrl = ut.Title.PosterImageUrl,
+                    CoverImageUrl = ut.Title.CoverImageUrl == "" ? null : ut.Title.CoverImageUrl,
+                    TitleJa = ut.Title.TitleJa,
+                    ExternalId = ut.Title.ExternalId,
                     MediaType = ut.Title.MediaType,
                     EpisodeCount = ut.Title.EpisodeCount,
                     ChapterCount = ut.Title.ChapterCount
@@ -221,6 +226,9 @@ namespace YumeTrack.Infrastructure.Services
                     Notes = ut.Notes,
                     CanonicalTitle = ut.Title.CanonicalTitle,
                     PosterImageUrl = ut.Title.PosterImageUrl,
+                    CoverImageUrl = ut.Title.CoverImageUrl == "" ? null : ut.Title.CoverImageUrl,
+                    TitleJa = ut.Title.TitleJa,
+                    ExternalId = ut.Title.ExternalId,
                     MediaType = ut.Title.MediaType,
                     EpisodeCount = ut.Title.EpisodeCount,
                     ChapterCount = ut.Title.ChapterCount

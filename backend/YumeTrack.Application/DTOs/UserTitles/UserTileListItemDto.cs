@@ -12,6 +12,9 @@ namespace YumeTrack.Application.DTOs.UserTitles
 
         public string CanonicalTitle { get; set; } = string.Empty;
         public string? PosterImageUrl { get; set; }
+        public string? CoverImageUrl { get; set; }
+        public string? TitleJa { get; set; }
+        public string ExternalId { get; set; } = string.Empty;
         public string MediaType { get; set; } = string.Empty;
         public int? EpisodeCount { get; set; }
         public int? ChapterCount { get; set; }

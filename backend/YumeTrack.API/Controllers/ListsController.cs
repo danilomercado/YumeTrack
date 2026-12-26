@@ -122,6 +122,7 @@ public class ListsController : ControllerBase
                 KitsuId = i.Title.ExternalId,
                 i.Title.CanonicalTitle,
                 i.Title.PosterImageUrl,
+                CoverImageUrl = i.Title.CoverImageUrl == "" ? null : i.Title.CoverImageUrl,
                 i.Title.MediaType,
                 i.Note
             })

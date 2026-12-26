@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using YumeTrack.Domain.Entities;
+using YumeTrack.Infrastructure.Services;
 
 namespace YumeTrack.Infrastructure.Persistence
 {
@@ -86,6 +87,12 @@ namespace YumeTrack.Infrastructure.Persistence
 
                 entity.Property(t => t.PosterImageUrl)
                     .HasMaxLength(1000);
+
+                entity.Property(t => t.CoverImageUrl)
+                    .HasMaxLength(TitleFields.CoverImageUrlMaxLength);
+
+                entity.Property(t => t.TitleJa)
+                    .HasMaxLength(TitleFields.TitleJaMaxLength);
 
                 entity.Property(t => t.MediaType)
                     .IsRequired()
