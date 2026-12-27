@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const POR_TANDA = 20;
+const POR_TANDA = 20;
 
 const INICIAL = { titulos: [], hayMas: false, cargando: true, error: false };
 

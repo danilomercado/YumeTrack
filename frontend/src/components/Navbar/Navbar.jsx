@@ -137,7 +137,11 @@ const Navbar = () => {
                 <Campana />
                 {unreadCount > 0 && <em>{unreadCount > 99 ? "99+" : unreadCount}</em>}
               </button>
-              <NavLink to="/profile" className="me">
+              <NavLink
+                to="/profile"
+                className="me"
+                aria-label={user?.userName ? `Perfil de ${user.userName}` : "Perfil"}
+              >
                 <Cara nombre={user?.userName || "P"} src={user?.avatarUrl} />
                 <span>{user?.userName || "Perfil"}</span>
               </NavLink>

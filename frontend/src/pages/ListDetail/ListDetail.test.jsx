@@ -87,6 +87,18 @@ describe("Lista", () => {
     expect(screen.getByText(/La lista está vacía/)).toBeInTheDocument();
   });
 
+  it("editar una descripción con saltos de línea no los pierde", async () => {
+    getListRequest.mockResolvedValue(lista({ description: "Primera línea\nSegunda línea" }));
+    montar();
+    await userEvent.click(await screen.findByRole("button", { name: "Editar" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Descripción" }), " y más");
+    await userEvent.click(boton("Guardar"));
+    expect(updateListRequest).toHaveBeenCalledWith(
+      "abc",
+      expect.objectContaining({ description: "Primera línea\nSegunda línea y más" }),
+    );
+  });
+
   it("eliminar pide confirmación y un rechazo se avisa", async () => {
     deleteListRequest.mockRejectedValueOnce(new Error("No podés"));
     montar();

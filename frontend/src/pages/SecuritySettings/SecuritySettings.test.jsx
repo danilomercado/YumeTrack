@@ -93,6 +93,36 @@ describe("Seguridad", () => {
     expect(toast).toHaveBeenCalledWith("Verificación en dos pasos desactivada");
   });
 
+  it("activada con el refresco caído, igual figura activada", async () => {
+    getMfaStatusRequest.mockResolvedValueOnce(APAGADA).mockRejectedValue(new Error("caído"));
+    enableMfaRequest.mockResolvedValue({ recoveryCodes: ["AAAA-1111", "BBBB-2222"] });
+    montar();
+    await pulsar("Activar verificación en dos pasos");
+    await userEvent.type(await screen.findByLabelText("Código de 6 dígitos"), "123456");
+    await pulsar("Confirmar y activar");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("caído");
+    expect(screen.getByText("Activada")).toBeInTheDocument();
+    await pulsar("Ya los guardé");
+    expect(screen.getByText("Te quedan 2 códigos de recuperación.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Activar verificación en dos pasos" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("desactivada con el refresco caído, igual figura desactivada", async () => {
+    getMfaStatusRequest.mockResolvedValueOnce(PRENDIDA).mockRejectedValue(new Error("caído"));
+    disableMfaRequest.mockResolvedValue({});
+    montar();
+    await pulsar("Desactivar");
+    await escribir("Tu contraseña", "Clave-123");
+    await escribir("Código de la app o de recuperación", "AAAA-1111");
+    await pulsar("Confirmar");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("caído");
+    expect(screen.getByText("Desactivada")).toBeInTheDocument();
+  });
+
   it("si el estado no carga deja reintentar", async () => {
     getMfaStatusRequest.mockRejectedValueOnce(new Error("caído")).mockResolvedValue(APAGADA);
     montar();

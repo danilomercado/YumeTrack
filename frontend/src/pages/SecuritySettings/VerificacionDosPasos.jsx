@@ -66,6 +66,8 @@ const VerificacionDosPasos = () => {
     run(async () => {
       const data = await enableMfaRequest(code);
       setRecoveryCodes(data.recoveryCodes);
+      // Ya quedó activada: se muestra así aunque falle el refresco.
+      setStatus({ enabled: true, recoveryCodesLeft: data.recoveryCodes.length });
       setSetup(null);
       setCode("");
       toast("Verificación en dos pasos activada");
@@ -77,6 +79,7 @@ const VerificacionDosPasos = () => {
     event.preventDefault();
     run(async () => {
       await disableMfaRequest({ password, code });
+      setStatus({ enabled: false, recoveryCodesLeft: 0 });
       setDisabling(false);
       setPassword("");
       setCode("");

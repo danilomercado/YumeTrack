@@ -50,65 +50,65 @@ const AppRouter = () => {
 
       <ErrorBoundary>
         <Suspense fallback={<CargandoPagina />}>
-            <Routes key={clave}>
-              <Route path="/" element={<Home />} />
-              <Route element={<Ingreso />}>
-                <Route path="/login" element={null} />
-                <Route path="/register" element={null} />
-              </Route>
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/l/:token" element={<ListDetail />} />
-              <Route
-                path="/lists"
-                element={
-                  <ProtectedRoute>
-                    <Lists />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin/reports"
-                element={
-                  <ProtectedRoute>
-                    <AdminReports />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route
-                path="/settings/security"
-                element={
-                  <ProtectedRoute>
-                    <SecuritySettings />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/feed" element={<Feed />} />
-              <Route path="/reviews/:id" element={<ReviewDetail />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/catalog" element={<Catalog />} />
+          <Routes key={clave}>
+            <Route path="/" element={<Home />} />
+            <Route element={<Ingreso />}>
+              <Route path="/login" element={null} />
+              <Route path="/register" element={null} />
+            </Route>
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/l/:token" element={<ListDetail />} />
+            <Route
+              path="/lists"
+              element={
+                <ProtectedRoute>
+                  <Lists />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/reports"
+              element={
+                <ProtectedRoute>
+                  <AdminReports />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route
+              path="/settings/security"
+              element={
+                <ProtectedRoute>
+                  <SecuritySettings />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/feed" element={<Feed />} />
+            <Route path="/reviews/:id" element={<ReviewDetail />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/catalog" element={<Catalog />} />
 
-              <Route
-                path="/my-list"
-                element={
-                  <ProtectedRoute>
-                    <MyList />
-                  </ProtectedRoute>
-                }
-              />
+            <Route
+              path="/my-list"
+              element={
+                <ProtectedRoute>
+                  <MyList />
+                </ProtectedRoute>
+              }
+            />
 
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <Profile />
-                  </ProtectedRoute>
-                }
-              />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
+            />
 
-              <Route path="/profile/:username" element={<PublicProfile />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Route path="/profile/:username" element={<PublicProfile />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
         </Suspense>
       </ErrorBoundary>
 

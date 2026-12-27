@@ -239,3 +239,10 @@ body{margin:0;background:#0b0b0c}html{-webkit-tap-highlight-color:transparent;-w
 @media(max-height:520px) and (min-width:500px){.sola .w{padding-top:70px;gap:8px}.yt .sola .esc{--u:min(.45vh,.5vw)}.sola h1{font-size:34px}}
 /* donde el diseño tenía un enlace y la app un botón de envío: misma letra */
 .yt .cja button.btn{text-align:start}@media(min-width:1680px){.yt .cja button.btn{font-size:18px}}@media(min-width:2200px){.yt .cja button.btn{font-size:20px}}
+/* Reseña angosta: con el menú de tres puntos, la fecha y los comentarios pasan enteros abajo del nombre. */
+.yt .rt .who{flex:1;min-width:0}.yt .who .datos{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;min-width:0;line-height:1.3;overflow-wrap:anywhere}
+/* Descripción de una lista: se ve como un campo de una línea y crece solo si trae saltos o texto largo. */
+.yt .nl2 textarea{line-height:24px;resize:none;field-sizing:content;max-height:120px}
+/* El diseño supone nombres cortos: los largos se recortan y, donde no entran, queda solo la cara. */
+.yt .me>span{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:1081px) and (max-width:1199px){.yt .me>span{display:none}.yt .me{padding:0 4px}}

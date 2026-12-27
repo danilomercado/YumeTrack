@@ -13,7 +13,8 @@ const CamposLista = ({ lista, onCambiar, textoPublica }) => (
     </label>
     <label>
       Descripción
-      <input
+      <textarea
+        rows={Math.min(4, lista.description.split("\n").length)}
         maxLength={300}
         value={lista.description}
         placeholder="Opcional"

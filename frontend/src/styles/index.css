@@ -1,21 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tinta sumi: una base, escalones de tono para las superficies, un acento. */
+  /* Tinta sumi: base, papel y un acento. */
   --color-ground: #0b0b0c;
-  --color-panel: #151516;
-  --color-panel-2: #212123;
   --color-paper: #fafafa;
   --color-accent: #e0112b;
-  --color-accent-hover: #f2283f;
   --color-accent-soft: #ff6b7d;
-  --color-gold: #fafafa;
-  --color-ai: #fafafa;
 
   --font-sans:
     "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
-  --font-display:
-    "Dela Gothic One", "Zen Kaku Gothic New", system-ui, sans-serif;
 }
 
 @layer base {
@@ -29,217 +22,9 @@
     @apply bg-ground font-sans text-paper antialiased;
   }
 
-  h1,
-  h2 {
-    @apply font-display font-normal;
-    letter-spacing: 0;
-    word-spacing: 0.12em;
-  }
-
-  /* El kanji de la marca necesita una fuente con glifos japoneses. */
-  .kanji {
-    font-family:
-      "Zen Kaku Gothic New", "Yu Gothic", "Hiragino Sans", sans-serif;
-    font-weight: 900;
-  }
-
-  @keyframes rise-in {
-    from {
-      opacity: 0;
-      transform: translateY(24px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .rise-in {
-    animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* Entrada del hero, una sola secuencia: el panel rojo se desliza como un
-     fusuma, el 夢 se asienta como tinta y los pétalos empiezan a caer. */
-  @keyframes panel-wipe {
-    from {
-      clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
-    }
-    to {
-      clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
-    }
-  }
-
-  @keyframes ink-in {
-    from {
-      opacity: 0;
-      transform: scale(0.94);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes petal-fall {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, -30px, 0) rotate(0deg);
-    }
-    12% {
-      opacity: 0.9;
-    }
-    50% {
-      transform: translate3d(var(--sway), 260px, 0) rotate(260deg);
-    }
-    88% {
-      opacity: 0.9;
-    }
-    100% {
-      opacity: 0;
-      transform: translate3d(0, 540px, 0) rotate(520deg);
-    }
-  }
-
-  .panel-wipe {
-    animation: panel-wipe 0.8s cubic-bezier(0.77, 0, 0.175, 1) both;
-  }
-
-  .ink-in {
-    animation: ink-in 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.45s both;
-  }
-
-  .petal {
-    position: absolute;
-    top: 0;
-    border-radius: 100% 0 100% 0;
-    background: var(--color-paper);
-    opacity: 0;
-    pointer-events: none;
-    animation: petal-fall var(--dur) linear var(--delay) infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .petal {
-      display: none;
-    }
-
-    .speed-lines {
-      display: none;
-    }
-
-    .float {
-      animation: none;
-    }
-
-    .ink-pulse {
-      animation: none;
-      opacity: 1;
-    }
-  }
-
-  /* Movimiento compartido: una sola curva fuerte de salida para toda la app. */
+  /* Curva de salida de los botones de la base. */
   :root {
     --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes pop-in {
-    from {
-      opacity: 0;
-      transform: scale(0.96);
-    }
-  }
-
-  @keyframes ink-pulse {
-    0%,
-    100% {
-      opacity: 0.25;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes bob {
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  @keyframes spin-slow {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes shine {
-    to {
-      transform: translateX(260%) skewX(-20deg);
-    }
-  }
-
-  .float {
-    animation: bob 4.5s ease-in-out infinite;
-  }
-
-  .spin-slow {
-    animation: spin-slow 120s linear infinite;
-  }
-
-  /* Líneas de concentración de manga detrás de los personajes. */
-  .speed-lines {
-    background: repeating-conic-gradient(
-      from 0deg at 50% 50%,
-      rgb(255 255 255 / 0.13) 0 2deg,
-      transparent 2deg 9deg
-    );
-  }
-
-  /* Rebote al pasar el mouse: solo con puntero real. */
-  .springy {
-    transition-property: transform, translate, rotate, scale, background-color;
-    transition-duration: 320ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Brillo diagonal que cruza el botón principal al pasar el mouse. */
-  .shine {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .shine::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 -60%;
-    width: 40%;
-    background: rgb(255 255 255 / 0.28);
-    transform: translateX(0) skewX(-20deg);
-    pointer-events: none;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .shine:hover::after {
-      animation: shine 650ms var(--ease-snap);
-    }
-  }
-
-  /* Pantalla de manga: puntos de screentone fijos detrás de todo. */
-  body {
-    background-image: radial-gradient(
-      rgb(255 255 255 / 0.055) 1px,
-      transparent 1.4px
-    );
-    background-size: 16px 16px;
-  }
-
-  .banner-slant {
-    clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
   }
 
   input:not([type="checkbox"]):not([type="radio"]),
@@ -256,55 +41,6 @@
     border-color: var(--color-accent-soft);
     box-shadow: 0 0 0 4px rgb(224 17 43 / 0.32);
     outline: none;
-  }
-
-  @keyframes sun-rise {
-    from {
-      opacity: 0;
-      transform: translateY(45%) scale(0.85);
-    }
-  }
-
-  @keyframes sun-beat {
-    50% {
-      transform: scale(1.04);
-    }
-  }
-
-  @keyframes torii-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
-
-  .sun-rise {
-    animation:
-      sun-rise 1.2s var(--ease-snap) 0.3s backwards,
-      sun-beat 6s ease-in-out 1.6s infinite;
-  }
-
-  .torii-in {
-    animation: torii-in 700ms var(--ease-snap) 0.7s backwards;
-  }
-
-  .fade-in {
-    animation: fade-in 180ms ease-out backwards;
-  }
-
-  .pop-in {
-    animation: pop-in 200ms var(--ease-snap) backwards;
-  }
-
-  .ink-pulse {
-    animation: ink-pulse 1.2s ease-in-out infinite;
-  }
-
-  /* Olas seigaiha: patrón tradicional japonés, solo en el panel del hero. */
-  .seigaiha {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20' fill='none' stroke='%230b0b0c' stroke-opacity='.22'%3E%3Cg id='a'%3E%3Ccircle cx='20' cy='20' r='19'/%3E%3Ccircle cx='20' cy='20' r='13'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/g%3E%3Cuse href='%23a' x='-20' y='-10'/%3E%3Cuse href='%23a' x='20' y='-10'/%3E%3C/svg%3E");
-    background-size: 40px 20px;
-    mask-image: linear-gradient(to top, black 10%, transparent 75%);
   }
 
   /* Base móvil: sin flash gris al tocar, sin zoom en inputs, tap inmediato. */
@@ -336,9 +72,7 @@
 
   /* Respuesta al presionar, en cualquier tipo de entrada. */
   button:not(:disabled):active,
-  [role="button"]:active,
-  a[class*="bg-accent"]:active,
-  a[class*="bg-panel-2"]:active {
+  [role="button"]:active {
     transform: scale(0.97);
   }
 

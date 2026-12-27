@@ -54,14 +54,16 @@ const Resena = ({ item }) => {
       <div className="rt">
         <p className="who">
           <Cara nombre={nombre} src={item.avatarUrl} />
-          <b>
-            <Link to={`/profile/${nombre}`}>{nombre}</Link>
-          </b>
-          <small>
-            {formatRelativeTime(item.reviewUpdatedAt)}
-            {comentarios > 0 &&
-              `, ${comentarios} ${comentarios === 1 ? "comentario" : "comentarios"}`}
-          </small>
+          <span className="datos">
+            <b>
+              <Link to={`/profile/${nombre}`}>{nombre}</Link>
+            </b>
+            <small>
+              {formatRelativeTime(item.reviewUpdatedAt)}
+              {comentarios > 0 &&
+                `, ${comentarios} ${comentarios === 1 ? "comentario" : "comentarios"}`}
+            </small>
+          </span>
         </p>
         <div className="acc">
           {!propia && (
