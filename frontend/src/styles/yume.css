@@ -246,3 +246,12 @@ body{margin:0;background:#0b0b0c}html{-webkit-tap-highlight-color:transparent;-w
 /* El diseño supone nombres cortos: los largos se recortan y, donde no entran, queda solo la cara. */
 .yt .me>span{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:1081px) and (max-width:1199px){.yt .me>span{display:none}.yt .me{padding:0 4px}}
+/* Destacado en escritorio: título y sinopsis largos se cortan para no meterse abajo del menú; enteros están en la ficha. */
+@media(min-width:761px) and (min-height:521px){.tx h2.xl,.tx p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.tx h2.xl{-webkit-line-clamp:3}.tx p{-webkit-line-clamp:5}}
+@media(min-width:761px) and (min-height:521px) and (max-height:800px){.tx h2{font-size:clamp(40px,min(6vw,10vh),92px)}.tx h2.lg{font-size:clamp(34px,min(4.7vw,7.5vh),70px)}.tx p{-webkit-line-clamp:3}}
+@media(min-width:761px) and (min-height:521px) and (max-height:640px){.tx p{-webkit-line-clamp:2}}
+@media(min-width:761px) and (min-height:521px) and (max-height:800px){.spot .pst{justify-self:end;width:min(100%,calc((var(--H) - 210px)*.705))}}
+@media(min-width:761px) and (max-width:1080px) and (min-height:521px) and (max-height:800px){.spot .pst{width:min(100%,calc((var(--H) - 264px)*.705))}}
+@media(min-width:761px) and (max-width:1080px) and (min-height:521px) and (max-height:640px){.tx p{display:none}}
+/* Destacado sin fondo ancho nítido: en pantalla grande la portada se pixela, así que va desenfocada y sin trama. */
+@media(min-width:761px){.spot .bg>.sinb,.spot .bg>.trama{filter:blur(32px) saturate(1.2);transform:scale(1.12)}.spot .bg:has(>.sinb,>.trama)::before{content:none}}
