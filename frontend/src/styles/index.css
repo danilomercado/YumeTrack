@@ -390,15 +390,3 @@
     scroll-behavior: auto !important;
   }
 }
-
-/* Mientras dura el rediseño: las pantallas que todavía no llevan su propio .yt
-   dejan lugar para el menú fijo. */
-.vieja:not(:has(> .yt)) {
-  padding-top: calc(90px + env(safe-area-inset-top));
-}
-
-/* El menú fijo toma el ancho de la página: si una grilla vieja se desborda en un
-   celular angosto, el menú queda cortado. */
-.vieja:not(:has(> .yt)) .grid > * {
-  min-width: 0;
-}

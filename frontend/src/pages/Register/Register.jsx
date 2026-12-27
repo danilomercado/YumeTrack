@@ -1,12 +1,10 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Campo from "../../diseno/Campo";
 import { registerRequest } from "../../services/authService";
-import AuthShell from "../../components/AuthShell/AuthShell";
-import useDocumentTitle from "../../hooks/useDocumentTitle";
 
-const Register = () => {
-  useDocumentTitle("Crear cuenta");
+const Register = ({ activo }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -19,6 +17,14 @@ const Register = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [usernameSuggestions, setUsernameSuggestions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Al pasar al ingreso no queda la contraseña ni el error anterior.
+  useEffect(() => {
+    if (activo) return;
+    setForm((prev) => ({ ...prev, password: "" }));
+    setErrorMessage("");
+    setUsernameSuggestions([]);
+  }, [activo]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -86,93 +92,65 @@ const Register = () => {
   };
 
   return (
-    <AuthShell
-      title="Crear cuenta"
-      subtitle="Registrate y empezá a trackear títulos."
-      tagline="ようこそ！"
-      altText="¿Ya tenés cuenta?"
-      altLabel="Ingresar"
-      altTo="/login"
-      characters={["/characters/gon.webp", "/characters/narutito.webp"]}
-    >
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div>
-          <label
-            className="mb-2 block text-sm text-zinc-300"
-            htmlFor="userName"
-          >
-            Usuario
-          </label>
-          <input
-            id="userName"
-            name="userName"
-            type="text"
-            value={form.userName}
-            onChange={handleChange}
-            placeholder="nombre"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-paper transition"
-          />
-        </div>
-        <div>
-          <label className="mb-2 block text-sm text-zinc-300" htmlFor="email">
-            Correo
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="email@gmail.com"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-paper transition"
-          />
-        </div>
-        <div>
-          <label
-            className="mb-2 block text-sm text-zinc-300"
-            htmlFor="password"
-          >
-            Contraseña
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            placeholder="********"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-paper transition"
-          />
-        </div>
-        {errorMessage && (
-          <div className="rounded-xl   bg-red-500/10 px-4 py-3 text-sm text-red-300">
-            <p>{errorMessage}</p>
+    <form onSubmit={handleSubmit} className={activo ? "on" : undefined}>
+      <h1>Crear cuenta</h1>
+      <p>Registrate y empezá a trackear títulos.</p>
+      <Campo
+        etiqueta="Usuario"
+        name="userName"
+        type="text"
+        autoComplete="username"
+        value={form.userName}
+        onChange={handleChange}
+        placeholder="nombre"
+      />
+      <Campo
+        etiqueta="Correo"
+        name="email"
+        type="email"
+        autoComplete="email"
+        value={form.email}
+        onChange={handleChange}
+        placeholder="email@gmail.com"
+      />
+      <Campo
+        etiqueta="Contraseña"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        value={form.password}
+        onChange={handleChange}
+      />
+      {errorMessage && (
+        <div className="err" role="alert">
+          <p>{errorMessage}</p>
 
-            {usernameSuggestions.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {usernameSuggestions.map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    type="button"
-                    onClick={() => handleSuggestionClick(suggestion)}
-                    className="rounded-full bg-panel-2 px-3 py-1 text-[13px] text-paper transition hover:bg-white/10"
-                  >
-                    {suggestion}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-paper transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isLoading ? "Creando cuenta..." : "Registrarme"}
+          {usernameSuggestions.length > 0 && (
+            <div className="btns">
+              {usernameSuggestions.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  className="btn gl"
+                  onClick={() => handleSuggestionClick(suggestion)}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <button type="submit" className="btn red" disabled={isLoading}>
+        {isLoading ? "Creando cuenta..." : "Crear cuenta"}
+      </button>
+      <p>
+        ¿Ya tenés cuenta?{" "}
+        <button type="button" onClick={() => navigate("/login")}>
+          Iniciar sesión
         </button>
-      </form>
-    </AuthShell>
+      </p>
+    </form>
   );
 };
 

@@ -6,10 +6,10 @@ import ServerWakingBanner from "../components/ServerWakingBanner/ServerWakingBan
 import Footer from "../components/Footer/Footer";
 import ChatDock from "../components/ChatDock/ChatDock";
 import ErrorBoundary from "../components/ErrorBoundary/ErrorBoundary";
+import CargandoPagina from "../diseno/CargandoPagina";
 
 const Home = lazy(() => import("../pages/Home/Home"));
-const Login = lazy(() => import("../pages/Login/Login"));
-const Register = lazy(() => import("../pages/Register/Register"));
+const Ingreso = lazy(() => import("../pages/Login/Ingreso"));
 const Search = lazy(() => import("../pages/Search/Search"));
 const MyList = lazy(() => import("../pages/MyList/MyList"));
 const Profile = lazy(() => import("../pages/Profile/Profile"));
@@ -33,33 +33,29 @@ const ListDetail = lazy(() => import("../pages/ListDetail/ListDetail"));
 const AdminReports = lazy(() => import("../pages/AdminReports/AdminReports"));
 const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
 
-const PageFallback = () => (
-  <div className="flex min-h-[40vh] items-center justify-center px-4">
-    <span
-      role="status"
-      aria-label="Cargando"
-      className="ink-pulse kanji select-none text-7xl text-accent"
-    >
-      夢
-    </span>
-  </div>
-);
+// Las pantallas de cuenta van solas, sin menú, pie ni chat.
+const SOLAS = /^\/(login|register|forgot-password|reset-password)\/?$/i;
+const INGRESO = /^\/(login|register)\/?$/i;
 
 const AppRouter = () => {
-  const location = useLocation();
+  const { pathname } = useLocation();
+  const sola = SOLAS.test(pathname);
+  // Cada ruta se monta de nuevo, salvo ingreso y registro: comparten pantalla.
+  const clave = INGRESO.test(pathname) ? "ingreso" : pathname;
 
   return (
     <>
-      <Navbar />
+      {!sola && <Navbar />}
       <ServerWakingBanner />
 
       <ErrorBoundary>
-        <Suspense fallback={<PageFallback />}>
-          <div key={location.pathname} className="vieja">
-            <Routes>
+        <Suspense fallback={<CargandoPagina />}>
+            <Routes key={clave}>
               <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
+              <Route element={<Ingreso />}>
+                <Route path="/login" element={null} />
+                <Route path="/register" element={null} />
+              </Route>
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/l/:token" element={<ListDetail />} />
               <Route
@@ -113,12 +109,15 @@ const AppRouter = () => {
               <Route path="/profile/:username" element={<PublicProfile />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </div>
         </Suspense>
       </ErrorBoundary>
 
-      <Footer />
-      <ChatDock />
+      {!sola && (
+        <>
+          <Footer />
+          <ChatDock />
+        </>
+      )}
     </>
   );
 };
