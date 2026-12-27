@@ -7,6 +7,7 @@ import useFicha from "../../components/TitleDetailModal/usarFicha";
 import { useAuth } from "../../context/AuthContext";
 import Aviso from "../../diseno/Aviso";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
+import esPropio from "../../utils/esPropio";
 import miembroDesde from "../../utils/miembroDesde";
 import Acciones from "./Acciones";
 import Pestanas from "./Pestanas";
@@ -20,10 +21,9 @@ const PublicProfile = () => {
   const { user } = useAuth();
   useDocumentTitle(username);
 
-  const esPropio =
-    username?.trim().toLowerCase() === user?.userName?.trim().toLowerCase();
+  const propio = esPropio(user, { userName: username });
   // Uno mismo va a su perfil, salvo que haya pedido ver cómo se ve el público.
-  const redirigir = esPropio && !state?.verPropio;
+  const redirigir = propio && !state?.verPropio;
   const { perfil, setPerfil, cargando, error, cargar } = usePerfilPublico(username, redirigir);
   const { abrirFicha, ficha } = useFicha();
 
@@ -68,7 +68,7 @@ const PublicProfile = () => {
             { valor: perfil.followingCount || 0, nombre: "Siguiendo" },
           ]}
         >
-          {!esPropio && <Acciones perfil={perfil} onSeguir={seguir} />}
+          {!propio && <Acciones perfil={perfil} onSeguir={seguir} />}
         </CabeceraPerfil>
 
         <ProfileStats username={perfil.userName} />

@@ -26,6 +26,9 @@ export const Cruz = (props) => <Icono {...props} d="M6 6l12 12M18 6L6 18" />;
 export const Campana = (props) => (
   <Icono {...props} d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" />
 );
+export const Lupa = (props) => (
+  <Icono {...props} d="M20 20l-4.2-4.2M10.8 18a7.2 7.2 0 1 0 0-14.4 7.2 7.2 0 0 0 0 14.4z" />
+);
 export const Puntos = (props) => <Icono {...props} d="M5 12h.01M12 12h.01M19 12h.01" />;
 export const Globo = (props) => <Icono {...props} d="M4 5h16v11h-9l-5 4v-4H4z" />;
 

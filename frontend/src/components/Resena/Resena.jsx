@@ -5,6 +5,7 @@ import Cara from "../../diseno/Cara";
 import Fondo from "../../diseno/Fondo";
 import MeGusta from "../../diseno/MeGusta";
 import { toggleLikeRequest } from "../../services/feedService";
+import esPropio from "../../utils/esPropio";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import MenuOpciones from "../ReportMenu/MenuOpciones";
 
@@ -20,10 +21,7 @@ const Resena = ({ item }) => {
 
   const nombre = item.userName || "Usuario";
   const detalle = `/reviews/${item.userTitleId}`;
-  // El inicio de sesión no trae el id: también se reconoce por el nombre.
-  const esPropia =
-    (Boolean(user?.id) && user.id === item.userId) ||
-    (Boolean(user?.userName) && user.userName.toLowerCase() === nombre.toLowerCase());
+  const propia = esPropio(user, { userId: item.userId, userName: nombre });
   const comentarios = item.commentsCount ?? 0;
 
   const darMeGusta = async () => {
@@ -66,7 +64,7 @@ const Resena = ({ item }) => {
           </small>
         </p>
         <div className="acc">
-          {!esPropia && (
+          {!propia && (
             <MenuOpciones
               targetType="review"
               targetId={item.userTitleId}
@@ -81,7 +79,9 @@ const Resena = ({ item }) => {
         </div>
       </div>
       <div className="rm">
-        <p className="q">{item.review || "Sin review."}</p>
+        <p className="q">
+          <span className="corta">{item.review || "Sin review."}</span>
+        </p>
         <p className="rk">
           <Link to={detalle}>{item.canonicalTitle || "Sin título"}</Link>
           {item.score !== null && item.score !== undefined && (

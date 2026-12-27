@@ -10,7 +10,7 @@ import ModalDenuncia from "./ModalDenuncia";
 
 // Tres puntos sobre algo ajeno: denunciarlo o bloquear a la persona. Con
 // `conSeguir`, además permite seguirla.
-// targetType: "review" | "user"
+// targetType: "review" | "comment" | "user"
 const MenuOpciones = ({
   targetType,
   targetId,
