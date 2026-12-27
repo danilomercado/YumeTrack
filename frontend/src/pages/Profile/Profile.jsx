@@ -1,674 +1,135 @@
-import { useEffect, useMemo, useState } from "react";
-import AvatarPicker from "../../components/AvatarPicker/AvatarPicker";
-import UserAvatar from "../../components/UserAvatar/UserAvatar";
-import ProfileStats from "../../components/ProfileStats/ProfileStats";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import AvatarPicker from "../../components/AvatarPicker/AvatarPicker";
+import CabeceraPerfil from "../../components/Perfil/CabeceraPerfil";
+import CargandoPerfil from "../../components/Perfil/CargandoPerfil";
+import ProfileStats from "../../components/ProfileStats/ProfileStats";
+import TitleDetailModal from "../../components/TitleDetailModal/TitleDetailModal";
+import useFicha from "../../components/TitleDetailModal/usarFicha";
 import { useAuth } from "../../context/AuthContext";
-import { getUserTitlesRequest } from "../../services/userTitleService";
-import {
-  getFollowersRequest,
-  getFollowingRequest,
-  getMyProfileRequest,
-  updateMyProfileRequest,
-} from "../../services/userService";
-import {
-  followUserRequest,
-  unfollowUserRequest,
-} from "../../services/followService";
-import FeedCard from "../../components/FeedCard/FeedCard";
+import { useToast } from "../../context/ToastContext";
+import Aviso from "../../diseno/Aviso";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
-const STATUS_LABELS = {
-  0: "Planificados",
-  1: "En progreso",
-  2: "Completados",
-  3: "En pausa",
-  4: "Abandonados",
-};
+import { updateMyProfileRequest } from "../../services/userService";
+import miembroDesde from "../../utils/miembroDesde";
+import PanelSeguidos from "./PanelSeguidos";
+import Pestanas from "./Pestanas";
+import usePerfil from "./usarPerfil";
+import useSeguidos from "./usarSeguidos";
 
 const Profile = () => {
   useDocumentTitle("Mi perfil");
   const { user, updateUser } = useAuth();
+  const { toast } = useToast();
+  const { titulos, perfil, setPerfil, cargando, error, cargar } = usePerfil();
+  const { abrirFicha, ficha } = useFicha();
+  const seguidos = useSeguidos((delta) =>
+    setPerfil((antes) => ({
+      ...antes,
+      followingCount: Math.max(0, (antes.followingCount || 0) + delta),
+    })),
+  );
+  const [eligiendo, setEligiendo] = useState(false);
+  const [guardandoFoto, setGuardandoFoto] = useState(false);
 
-  const [titles, setTitles] = useState([]);
-  const [profile, setProfile] = useState(null);
-  const [bio, setBio] = useState("");
-  const [originalBio, setOriginalBio] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState(null);
-  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
-  const [isSavingAvatar, setIsSavingAvatar] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSavingBio, setIsSavingBio] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-  const [followModalOpen, setFollowModalOpen] = useState(false);
-  const [followModalTitle, setFollowModalTitle] = useState("");
-  const [followUsers, setFollowUsers] = useState([]);
-  const [followModalLoading, setFollowModalLoading] = useState(false);
-  const [followActionLoadingId, setFollowActionLoadingId] = useState(null);
-
-  useEffect(() => {
-    const fetchProfileData = async () => {
-      try {
-        setIsLoading(true);
-        setErrorMessage("");
-
-        const [titlesData, profileData] = await Promise.all([
-          getUserTitlesRequest(),
-          getMyProfileRequest(),
-        ]);
-
-        setTitles(Array.isArray(titlesData) ? titlesData : []);
-        setProfile(profileData);
-        setBio(profileData?.bio ?? "");
-        setOriginalBio(profileData?.bio ?? "");
-        setAvatarUrl(profileData?.avatarUrl ?? null);
-      } catch (error) {
-        setErrorMessage(error.message || "No se pudo cargar el perfil.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProfileData();
-  }, []);
-
-  useEffect(() => {
-    if (!successMessage && !errorMessage) return;
-
-    const timeoutId = setTimeout(() => {
-      setSuccessMessage("");
-      setErrorMessage("");
-    }, 3000);
-
-    return () => clearTimeout(timeoutId);
-  }, [successMessage, errorMessage]);
-
-  const total = titles.length;
-  const favorites = titles.filter((t) => t.isFavorite).length;
-
-  const statusCount = titles.reduce((acc, t) => {
-    acc[t.status] = (acc[t.status] || 0) + 1;
-    return acc;
-  }, {});
-
-  const favoriteTitles = titles.filter((t) => t.isFavorite).slice(0, 6);
-
-  const reviewItems = titles
-    .filter((t) => t.notes && t.notes.trim() !== "")
-    .slice(0, 6)
-    .map((t) => ({
-      userTitleId: t.id,
-      userName: profile?.userName || user?.userName,
-      canonicalTitle: t.canonicalTitle,
-      mediaType: t.mediaType,
-      review: t.notes,
-      posterImageUrl: t.posterImageUrl,
-      score: t.score,
-      reviewUpdatedAt: null, // no lo tenés en DTO aún
-      likesCount: 0,
-      isLikedByCurrentUser: false,
-    }));
-
-  const safeCreatedAt = useMemo(() => {
-    if (!profile?.createdAt) return null;
-    const date = new Date(profile.createdAt);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }, [profile]);
-
-  const hasBioChanges = bio.trim() !== originalBio.trim();
-
-  const handleSaveBio = async () => {
-    try {
-      setIsSavingBio(true);
-      setErrorMessage("");
-      setSuccessMessage("");
-
-      const payload = {
-        bio: bio.trim().length > 0 ? bio.trim() : null,
-        avatarUrl,
-      };
-
-      const response = await updateMyProfileRequest(payload);
-
-      const updatedBio = response?.bio ?? "";
-      setBio(updatedBio);
-      setOriginalBio(updatedBio);
-      setSuccessMessage("Biografía actualizada correctamente.");
-    } catch (error) {
-      setErrorMessage(error.message || "No se pudo actualizar la biografía.");
-    } finally {
-      setIsSavingBio(false);
-    }
-  };
-  const handleSelectAvatar = async (nextAvatarUrl) => {
-    try {
-      setIsSavingAvatar(true);
-      setErrorMessage("");
-      setSuccessMessage("");
-
-      // Se manda la bio ya guardada: lo que se está tipeando sin guardar no se toca.
-      const response = await updateMyProfileRequest({
-        bio: originalBio.trim().length > 0 ? originalBio.trim() : null,
-        avatarUrl: nextAvatarUrl,
-      });
-
-      setAvatarUrl(response?.avatarUrl ?? null);
-      updateUser({ avatarUrl: response?.avatarUrl ?? null });
-      setAvatarPickerOpen(false);
-      setSuccessMessage("Foto de perfil actualizada.");
-    } catch (error) {
-      setErrorMessage(error.message || "No se pudo actualizar la foto.");
-    } finally {
-      setIsSavingAvatar(false);
-    }
-  };
-
-  const loadFollowers = async () => {
-    try {
-      setFollowModalTitle("Seguidores");
-      setFollowModalOpen(true);
-      setFollowModalLoading(true);
-
-      const data = await getFollowersRequest();
-      setFollowUsers(Array.isArray(data) ? data : []);
-    } catch (error) {
-      setErrorMessage(error.message || "No se pudieron cargar los seguidores.");
-      setFollowUsers([]);
-    } finally {
-      setFollowModalLoading(false);
-    }
-  };
-
-  const loadFollowing = async () => {
-    try {
-      setFollowModalTitle("Siguiendo");
-      setFollowModalOpen(true);
-      setFollowModalLoading(true);
-
-      const data = await getFollowingRequest();
-      setFollowUsers(Array.isArray(data) ? data : []);
-    } catch (error) {
-      setErrorMessage(
-        error.message || "No se pudieron cargar los usuarios seguidos.",
-      );
-      setFollowUsers([]);
-    } finally {
-      setFollowModalLoading(false);
-    }
-  };
-
-  const handleToggleFollowUser = async (targetUserId) => {
-    if (!targetUserId || followActionLoadingId) return;
-
-    const targetUser = followUsers.find((u) => u.id === targetUserId);
-    if (!targetUser) return;
-
-    try {
-      setFollowActionLoadingId(targetUserId);
-      setErrorMessage("");
-
-      if (targetUser.isFollowing) {
-        await unfollowUserRequest(targetUserId);
-
-        setFollowUsers((prev) =>
-          prev.map((u) =>
-            u.id === targetUserId ? { ...u, isFollowing: false } : u,
-          ),
-        );
-
-        setProfile((prev) =>
-          prev
-            ? {
-                ...prev,
-                followingCount: Math.max(0, (prev.followingCount || 0) - 1),
-              }
-            : prev,
-        );
-      } else {
-        await followUserRequest(targetUserId);
-
-        setFollowUsers((prev) =>
-          prev.map((u) =>
-            u.id === targetUserId ? { ...u, isFollowing: true } : u,
-          ),
-        );
-
-        setProfile((prev) =>
-          prev
-            ? {
-                ...prev,
-                followingCount: (prev.followingCount || 0) + 1,
-              }
-            : prev,
-        );
-      }
-    } catch (error) {
-      const message = error.message || "No se pudo actualizar el follow.";
-
-      // Si el backend dice que ya lo seguís, corregimos el estado local
-      if (message.toLowerCase().includes("ya estás siguiendo")) {
-        setFollowUsers((prev) =>
-          prev.map((u) =>
-            u.id === targetUserId ? { ...u, isFollowing: true } : u,
-          ),
-        );
-
-        setErrorMessage("");
-      }
-      // Si el backend dice que no existe el follow al dejar de seguir,
-      // también corregimos el estado local
-      else if (
-        message.toLowerCase().includes("no encontrado") ||
-        message.toLowerCase().includes("no existe")
-      ) {
-        setFollowUsers((prev) =>
-          prev.map((u) =>
-            u.id === targetUserId ? { ...u, isFollowing: false } : u,
-          ),
-        );
-
-        setErrorMessage("");
-      } else {
-        setErrorMessage(message);
-      }
-    } finally {
-      setFollowActionLoadingId(null);
-    }
-  };
-
-  if (isLoading) {
+  if (cargando) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 text-paper">
-        <div className="animate-pulse rounded-2xl bg-panel p-8">
-          <div className="mb-3 h-4 w-36 rounded bg-white/10" />
-          <div className="h-3 w-24 rounded bg-white/10" />
+      <main className="yt">
+        <CargandoPerfil />
+      </main>
+    );
+  }
+  if (error) {
+    return (
+      <main className="yt">
+        <div className="lde w">
+          <Aviso texto={error} onReintentar={cargar} />
         </div>
       </main>
     );
   }
 
+  const nombre = perfil?.userName || user?.userName || "Usuario";
+  const avatarUrl = perfil?.avatarUrl ?? null;
+
+  const elegirFoto = async (nueva) => {
+    try {
+      setGuardandoFoto(true);
+      // Se manda la bio ya guardada: lo que se está tipeando sin guardar no se toca.
+      const respuesta = await updateMyProfileRequest({
+        bio: perfil.bio?.trim() || null,
+        avatarUrl: nueva,
+      });
+      const guardada = respuesta?.avatarUrl ?? null;
+      setPerfil((antes) => ({ ...antes, avatarUrl: guardada }));
+      updateUser({ avatarUrl: guardada });
+      setEligiendo(false);
+      toast("Foto de perfil actualizada.");
+    } catch (fallo) {
+      toast(fallo.message || "No se pudo actualizar la foto.", "error");
+    } finally {
+      setGuardandoFoto(false);
+    }
+  };
+
+  const datos = [
+    { valor: titulos.length, nombre: "Títulos" },
+    { valor: titulos.filter((t) => t.isFavorite).length, nombre: "Favoritos" },
+    {
+      valor: perfil?.followersCount || 0,
+      nombre: "Seguidores",
+      onAbrir: () => seguidos.abrir("seguidores"),
+    },
+    {
+      valor: perfil?.followingCount || 0,
+      nombre: "Siguiendo",
+      onAbrir: () => seguidos.abrir("siguiendo"),
+    },
+  ];
+
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 text-paper">
-      {successMessage && (
-        <div className="mb-6 rounded-xl bg-green-500/10 px-4 py-3 text-sm text-green-300">
-          {successMessage}
-        </div>
-      )}
+    <>
+      <main className="yt">
+        <CabeceraPerfil
+          nombre={nombre}
+          desde={miembroDesde(perfil?.createdAt, perfil?.email || user?.email || "Perfil de YumeTrack")}
+          avatarUrl={avatarUrl}
+          datos={datos}
+        >
+          <Link to="/my-list" className="btn wh">
+            Ir a mi lista
+          </Link>
+          <button type="button" className="btn bk" onClick={() => setEligiendo(true)}>
+            Cambiar foto
+          </button>
+          {/* Sin `verPropio`, el perfil público de uno mismo vuelve acá. */}
+          <Link to={`/profile/${nombre}`} state={{ verPropio: true }} className="btn bk">
+            Ver perfil público
+          </Link>
+        </CabeceraPerfil>
 
-      {errorMessage && (
-        <div className="mb-6 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
-          {errorMessage}
-        </div>
-      )}
+        <ProfileStats username={nombre} />
 
-      <section className="overflow-hidden rounded-2xl bg-panel">
-        <div className="h-28 bg-accent/25" />
-        <div className="relative px-6 pb-8">
-          <div className="-mt-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setAvatarPickerOpen(true)}
-                aria-label="Cambiar foto de perfil"
-                className="group relative shrink-0 rounded-full"
-              >
-                <UserAvatar
-                  name={profile?.userName || user?.userName || "U"}
-                  src={avatarUrl}
-                  size="h-20 w-20"
-                  text="text-3xl"
-                />
-                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-ground/70 text-[12px] font-bold text-paper opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                  Cambiar
-                </span>
-              </button>
+        <Pestanas
+          titulos={titulos}
+          perfil={{ ...perfil, userName: nombre }}
+          avatarUrl={avatarUrl}
+          onAbrir={abrirFicha}
+          onBio={(bio) => setPerfil((antes) => ({ ...antes, bio }))}
+        />
+      </main>
 
-              <div>
-                <h1 className="mt-1 text-3xl md:text-4xl">
-                  {profile?.userName || user?.userName || "Usuario"}
-                </h1>
-
-                <p className="mt-1 text-sm text-zinc-400">
-                  {safeCreatedAt
-                    ? `Miembro desde ${safeCreatedAt.toLocaleDateString()}`
-                    : profile?.email || user?.email || "Perfil de YumeTrack"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <ProfileStat label="Títulos" value={total} />
-              <ProfileStat label="Favoritos" value={favorites} />
-              <ProfileStat
-                label="Seguidores"
-                value={profile?.followersCount || 0}
-                onClick={loadFollowers}
-              />
-              <ProfileStat
-                label="Siguiendo"
-                value={profile?.followingCount || 0}
-                onClick={loadFollowing}
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            {/* <Link
-              to={`/profile/${profile?.userName || user?.userName}`}
-              className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:opacity-90"
-            >
-              Ver perfil público
-            </Link> */}
-
-            <Link
-              to="/my-list"
-              className="rounded-xl bg-panel-2 px-4 py-2 text-sm font-medium text-paper transition hover:bg-white/10"
-            >
-              Ir a mi lista
-            </Link>
-          </div>
-
-          <div className="mt-6 rounded-2xl bg-panel-2 p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Esta bio se muestra en tu perfil público.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleSaveBio}
-                disabled={isSavingBio || !hasBioChanges}
-                className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isSavingBio
-                  ? "Guardando..."
-                  : hasBioChanges
-                    ? "Guardar bio"
-                    : "Sin cambios"}
-              </button>
-            </div>
-
-            <textarea
-              rows={4}
-              value={bio}
-              onChange={(event) => setBio(event.target.value)}
-              maxLength={300}
-              placeholder="Contá algo de vos, tus gustos o qué tipo de anime/manga te gusta..."
-              className="w-full rounded-2xl bg-ground px-4 py-3 text-sm text-paper placeholder:text-zinc-500"
-            />
-
-            <div className="mt-2 flex items-center justify-between text-[13px] text-zinc-500">
-              <span>Máximo 300 caracteres</span>
-              <span>{bio.length}/300</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <ProfileStats username={profile?.userName || user?.userName} />
-
-      <section className="mt-8 grid gap-6 lg:grid-cols-[320px_1fr]">
-        <div className="space-y-6">
-          <div className="rounded-2xl bg-panel p-4">
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <SmallStat label="Total" value={total} />
-              <SmallStat label="Favoritos" value={favorites} />
-
-              {Object.entries(STATUS_LABELS).map(([key, label]) => (
-                <SmallStat
-                  key={key}
-                  label={label}
-                  value={statusCount[key] || 0}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-panel p-4">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-[13px] text-zinc-500">
-                {favoriteTitles.length}
-              </span>
-            </div>
-
-            {favoriteTitles.length === 0 ? (
-              <p className="text-sm text-zinc-400">
-                Todavía no tenés favoritos.
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 gap-3">
-                {favoriteTitles.map((title) => (
-                  <div
-                    key={title.id}
-                    className="overflow-hidden rounded-xl bg-ground"
-                  >
-                    <img
-                      src={title.posterImageUrl}
-                      alt={title.canonicalTitle}
-                      className="h-32 w-full object-cover"
-                    />
-                    <div className="p-2">
-                      <p className="line-clamp-2 text-sm font-medium">
-                        {title.canonicalTitle}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-panel p-4">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="mt-1 text-2xl">Lo que otros ven</h2>
-            </div>
-            <span className="text-sm text-zinc-400">
-              {titles.length} títulos
-            </span>
-          </div>
-
-          {titles.length === 0 ? (
-            <div className="rounded-xl bg-ground p-4 text-zinc-400">
-              Todavía no tenés títulos en tu lista.
-            </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {titles.slice(0, 6).map((title) => (
-                <article
-                  key={title.id}
-                  className="overflow-hidden rounded-2xl bg-ground"
-                >
-                  <img
-                    src={title.posterImageUrl}
-                    alt={title.canonicalTitle}
-                    className="h-52 w-full object-cover"
-                  />
-
-                  <div className="space-y-3 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="line-clamp-2 text-sm font-bold">
-                        {title.canonicalTitle}
-                      </h3>
-
-                      {title.score !== null && title.score !== undefined && (
-                        <div className="rounded-xl bg-gold/15 px-2.5 py-1 text-[13px] font-bold text-gold">
-                          ★ {title.score}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 text-[13px]">
-                      <Badge>{title.mediaType}</Badge>
-                      <Badge>
-                        {STATUS_LABELS[title.status] || "Sin estado"}
-                      </Badge>
-                      {title.isFavorite && <Badge strong>Favorito</Badge>}
-                    </div>
-
-                    {title.notes && (
-                      <p className="line-clamp-3 text-sm text-zinc-400">
-                        {title.notes}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-      <section className="mt-8 rounded-2xl bg-panel p-4">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="mt-1 text-2xl">Últimas reseñas</h2>
-          </div>
-        </div>
-
-        {reviewItems.length === 0 ? (
-          <div className="rounded-xl bg-ground p-4 text-zinc-400">
-            Todavía no escribiste ninguna reseña.
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {reviewItems.map((item) => (
-              <FeedCard key={item.userTitleId} item={item} />
-            ))}
-          </div>
-        )}
-      </section>
-      {followModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="max-h-[80vh] w-full max-w-md overflow-hidden rounded-2xl bg-panel">
-            <div className="flex items-center justify-between   px-5 py-4">
-              <h3 className="text-lg font-bold text-paper">
-                {followModalTitle}
-              </h3>
-              <button
-                onClick={() => setFollowModalOpen(false)}
-                className="text-zinc-400 hover:text-paper"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="max-h-[65vh] overflow-y-auto p-4">
-              {followModalLoading ? (
-                <p className="text-zinc-400 text-sm">Cargando...</p>
-              ) : followUsers.length === 0 ? (
-                <p className="text-zinc-400 text-sm">No hay usuarios.</p>
-              ) : (
-                <div className="space-y-3">
-                  {followUsers.map((followUser) => {
-                    const isOwnUser =
-                      followUser.userName?.trim().toLowerCase() ===
-                      user?.userName?.trim().toLowerCase();
-
-                    const isLoadingButton =
-                      followActionLoadingId === followUser.id;
-
-                    return (
-                      <div
-                        key={followUser.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl bg-ground p-4"
-                      >
-                        <Link
-                          to={`/profile/${followUser.userName}`}
-                          onClick={() => setFollowModalOpen(false)}
-                          className="min-w-0 flex-1"
-                        >
-                          <div className="flex items-center gap-3">
-                            <UserAvatar
-                              name={followUser.userName}
-                              src={followUser.avatarUrl}
-                              size="h-10 w-10"
-                              text="text-sm"
-                            />
-                            <div className="min-w-0">
-                              <p className="truncate font-semibold text-paper">
-                                {followUser.userName}
-                              </p>
-                              <p className="mt-0.5 truncate text-sm text-zinc-400">
-                                {followUser.bio || "Sin biografía"}
-                              </p>
-                            </div>
-                          </div>
-                        </Link>
-
-                        {!isOwnUser && (
-                          <button
-                            onClick={() =>
-                              handleToggleFollowUser(followUser.id)
-                            }
-                            disabled={isLoadingButton}
-                            className={`shrink-0 rounded-xl px-4 py-2 text-sm font-semibold ${
-                              followUser.isFollowing
-                                ? "  bg-panel-2 text-paper"
-                                : "bg-accent   text-paper"
-                            }`}
-                          >
-                            {isLoadingButton
-                              ? "..."
-                              : followUser.isFollowing
-                                ? "Siguiendo"
-                                : "Seguir"}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <PanelSeguidos seguidos={seguidos} propio={user?.userName} />
       <AvatarPicker
-        isOpen={avatarPickerOpen}
+        isOpen={eligiendo}
         currentAvatar={avatarUrl}
-        isSaving={isSavingAvatar}
-        onSelect={handleSelectAvatar}
-        onClose={() => setAvatarPickerOpen(false)}
+        isSaving={guardandoFoto}
+        onSelect={elegirFoto}
+        onClose={() => setEligiendo(false)}
       />
-    </main>
+      <TitleDetailModal {...ficha} />
+    </>
   );
 };
-
-const ProfileStat = ({ label, value, onClick }) => {
-  const isClickable = typeof onClick === "function";
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={!isClickable}
-      className={`min-w-[120px] rounded-2xl   bg-ground px-4 py-3 text-left  transition ${
-        isClickable ? "cursor-pointer  hover:bg-panel" : "cursor-default"
-      }`}
-    >
-      <p className="text-2xl font-black text-paper">{value}</p>
-      <p className="text-[13px] text-zinc-400">{label}</p>
-    </button>
-  );
-};
-
-const SmallStat = ({ label, value }) => (
-  <div className="rounded-xl bg-ground p-3">
-    <p className="text-lg font-bold text-paper">{value}</p>
-    <p className="text-[13px] text-zinc-400">{label}</p>
-  </div>
-);
-
-const Badge = ({ children, strong = false }) => (
-  <span
-    className={`rounded-full px-2.5 py-1 ${
-      strong ? "bg-accent/20 text-accent-soft" : "bg-panel-2 text-zinc-300"
-    }`}
-  >
-    {children}
-  </span>
-);
 
 export default Profile;

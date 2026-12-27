@@ -410,6 +410,10 @@ namespace YumeTrack.Infrastructure.Migrations
                     b.Property<int?>("ChapterCount")
                         .HasColumnType("integer");
 
+                    b.Property<string>("CoverImageUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -437,6 +441,10 @@ namespace YumeTrack.Infrastructure.Migrations
 
                     b.Property<string>("Synopsis")
                         .HasColumnType("text");
+
+                    b.Property<string>("TitleJa")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

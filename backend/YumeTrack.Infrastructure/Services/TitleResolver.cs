@@ -49,6 +49,8 @@ namespace YumeTrack.Infrastructure.Services
                 CanonicalTitle = data.Title,
                 Synopsis = data.Synopsis,
                 PosterImageUrl = data.PosterImage,
+                CoverImageUrl = TitleFields.Cover(data.CoverImage),
+                TitleJa = TitleFields.Japanese(data.TitleJa),
                 MediaType = data.MediaType,
                 EpisodeCount = data.EpisodeCount,
                 ChapterCount = data.ChapterCount

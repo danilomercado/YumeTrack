@@ -10,6 +10,7 @@
 
         public string CanonicalTitle { get; set; } = string.Empty;
         public string? PosterImageUrl { get; set; }
+        public string? CoverImageUrl { get; set; }
         public string MediaType { get; set; } = string.Empty;
 
         public int? Score { get; set; }

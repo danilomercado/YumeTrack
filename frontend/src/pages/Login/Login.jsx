@@ -1,13 +1,11 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { Link } from "react-router-dom";
+import Campo from "../../diseno/Campo";
 import { loginMfaRequest, loginRequest } from "../../services/authService";
-import AuthShell from "../../components/AuthShell/AuthShell";
-import useDocumentTitle from "../../hooks/useDocumentTitle";
 
-const Login = () => {
-  useDocumentTitle("Iniciar sesión");
+// Formulario de ingreso y, si la cuenta lo pide, el paso del código.
+const Login = ({ activo }) => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [errorMessage, setErrorMessage] = useState("");
@@ -19,6 +17,18 @@ const Login = () => {
     email: "",
     password: "",
   });
+
+  const salirDelCodigo = () => {
+    setMfaToken(null);
+    setMfaCode("");
+    setErrorMessage("");
+    setForm((prev) => ({ ...prev, password: "" }));
+  };
+
+  // Al pasar al registro no queda la contraseña ni el paso del código.
+  useEffect(() => {
+    if (!activo) salirDelCodigo();
+  }, [activo]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -84,111 +94,78 @@ const Login = () => {
     }
   };
 
+  const error = errorMessage && (
+    <p className="err" role="alert">
+      {errorMessage}
+    </p>
+  );
+
   if (mfaToken) {
     return (
-      <AuthShell
-        title="Verificación en dos pasos"
-        subtitle="Escribí el código de 6 dígitos de tu app de autenticación, o uno de tus códigos de recuperación."
-        tagline="もう一歩！"
-        altText="¿No es tu cuenta?"
-        altLabel="Volver"
-        altTo="/login"
-        characters={["/characters/gojo.webp", "/characters/itachi.webp"]}
-      >
-        <form onSubmit={handleMfaSubmit} className="mt-6 space-y-4">
-          <input
-            autoFocus
-            inputMode="text"
-            autoComplete="one-time-code"
-            value={mfaCode}
-            onChange={(e) => setMfaCode(e.target.value)}
-            placeholder="123456"
-            aria-label="Código de verificación"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-center font-mono text-2xl tracking-[0.3em] text-paper"
-          />
-
-          {errorMessage && (
-            <div className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
-              {errorMessage}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-paper disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? "Verificando..." : "Verificar"}
+      <form key="codigo" onSubmit={handleMfaSubmit} className={activo ? "on" : undefined}>
+        <h1>Verificación en dos pasos</h1>
+        <p>
+          Escribí el código de 6 dígitos de tu app de autenticación, o uno de
+          tus códigos de recuperación.
+        </p>
+        <Campo
+          etiqueta="Código de verificación"
+          autoFocus
+          inputMode="text"
+          autoComplete="one-time-code"
+          value={mfaCode}
+          onChange={(e) => setMfaCode(e.target.value)}
+          placeholder="123456"
+        />
+        {error}
+        <button type="submit" className="btn red" disabled={isLoading}>
+          {isLoading ? "Verificando..." : "Verificar"}
+        </button>
+        <p>
+          ¿No es tu cuenta?{" "}
+          <button type="button" onClick={salirDelCodigo}>
+            Volver
           </button>
-        </form>
-      </AuthShell>
+        </p>
+      </form>
     );
   }
 
   return (
-    <AuthShell
-      title="Iniciar sesión"
-      subtitle="Accedé a tu cuenta para continuar."
-      tagline="おかえり！"
-      altText="¿Todavía no tenés cuenta?"
-      altLabel="Crear cuenta"
-      altTo="/register"
-      characters={["/characters/gojo.webp", "/characters/itachi.webp"]}
-    >
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <div>
-          <label className="mb-2 block text-sm text-zinc-300" htmlFor="email">
-            Correo
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="tuemail@gmail.com"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-paper transition"
-          />
-        </div>
-        <div>
-          <label
-            className="mb-2 block text-sm text-zinc-300"
-            htmlFor="password"
-          >
-            Contraseña
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            placeholder="********"
-            className="w-full rounded-xl bg-ground px-4 py-3 text-paper transition"
-          />
-        </div>
-        {errorMessage && (
-          <div className="rounded-xl   bg-red-500/10 px-4 py-3 text-sm text-red-300">
-            {errorMessage}
-          </div>
-        )}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-paper transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isLoading ? "Ingresando..." : "Ingresar"}
+    <form key="datos" onSubmit={handleSubmit} className={activo ? "on" : undefined}>
+      <h1>Iniciar sesión</h1>
+      <p>Accedé a tu cuenta para continuar.</p>
+      <Campo
+        etiqueta="Correo"
+        name="email"
+        type="email"
+        autoComplete="email"
+        value={form.email}
+        onChange={handleChange}
+        placeholder="tuemail@gmail.com"
+      />
+      <Campo
+        etiqueta="Contraseña"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        value={form.password}
+        onChange={handleChange}
+      />
+      {error}
+      <button type="submit" className="btn red" disabled={isLoading}>
+        {isLoading ? "Ingresando..." : "Iniciar sesión"}
+      </button>
+      <p>
+        <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
+      </p>
+      <p>
+        ¿Todavía no tenés cuenta?{" "}
+        <button type="button" onClick={() => navigate("/register")}>
+          Crear cuenta
         </button>
-        <p className="text-center text-sm">
-          <Link
-            to="/forgot-password"
-            className="text-zinc-400 transition hover:text-paper"
-          >
-            ¿Olvidaste tu contraseña?
-          </Link>
-        </p>
-      </form>
-    </AuthShell>
+      </p>
+    </form>
   );
 };
 

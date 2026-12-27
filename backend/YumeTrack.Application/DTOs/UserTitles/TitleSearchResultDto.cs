@@ -12,6 +12,10 @@ namespace YumeTrack.Application.DTOs.UserTitles
         public string Title { get; set; } = string.Empty;
         public string? Synopsis { get; set; }
         public string? PosterImage { get; set; }
+        public string? CoverImage { get; set; }
+        public bool? CoverIsSmall { get; set; }
+        public string? PosterImageLarge { get; set; }
+        public string? TitleJa { get; set; }
         public string? MediaType { get; set; }
         public string? Status { get; set; }
         public string? StartDate { get; set; }

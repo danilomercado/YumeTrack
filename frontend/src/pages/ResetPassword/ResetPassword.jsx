@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthShell from "../../components/AuthShell/AuthShell";
+import Campo from "../../diseno/Campo";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { resetPasswordRequest } from "../../services/authService";
 import { useToast } from "../../context/ToastContext";
@@ -41,74 +42,50 @@ const ResetPassword = () => {
   };
 
   return (
-    <AuthShell
-      title="Nueva contraseña"
-      subtitle="Elegí una contraseña de al menos 8 caracteres, con letras y números."
-      tagline="新しい始まり"
-      altText="¿El enlace venció?"
-      altLabel="Pedir otro"
-      altTo="/forgot-password"
-      characters={["/characters/gojo.webp", "/characters/itachi.webp"]}
-    >
-      {!email || !token ? (
-        <div className="mt-6 rounded-2xl bg-panel-2 p-5 text-sm text-zinc-200">
-          Este enlace no es válido.{" "}
-          <Link to="/forgot-password" className="font-bold text-accent-soft">
-            Pedí uno nuevo
-          </Link>
-          .
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              className="mb-2 block text-sm text-zinc-300"
-              htmlFor="password"
-            >
-              Contraseña nueva
-            </label>
-            <input
-              id="password"
+    <AuthShell>
+      <form className="on" onSubmit={handleSubmit}>
+        <h1>Nueva contraseña</h1>
+        <p>Elegí una contraseña de al menos 8 caracteres, con letras y números.</p>
+
+        {!email || !token ? (
+          <p role="status">
+            Este enlace no es válido.{" "}
+            <Link to="/forgot-password">Pedí uno nuevo</Link>.
+          </p>
+        ) : (
+          <>
+            <Campo
+              etiqueta="Contraseña nueva"
               type="password"
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-xl bg-ground px-4 py-3 text-paper"
             />
-          </div>
-
-          <div>
-            <label
-              className="mb-2 block text-sm text-zinc-300"
-              htmlFor="confirm"
-            >
-              Repetila
-            </label>
-            <input
-              id="confirm"
+            <Campo
+              etiqueta="Repetila"
               type="password"
               autoComplete="new-password"
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
-              className="w-full rounded-xl bg-ground px-4 py-3 text-paper"
             />
-          </div>
+            {errorMessage && (
+              <p className="err" role="alert">
+                {errorMessage}
+              </p>
+            )}
+            <button type="submit" className="btn red" disabled={isLoading}>
+              {isLoading ? "Guardando..." : "Cambiar contraseña"}
+            </button>
+          </>
+        )}
 
-          {errorMessage && (
-            <div className="rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300">
-              {errorMessage}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full rounded-full bg-accent px-4 py-3 font-bold text-paper disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? "Guardando..." : "Cambiar contraseña"}
+        <p>
+          ¿El enlace venció?{" "}
+          <button type="button" onClick={() => navigate("/forgot-password")}>
+            Pedir otro
           </button>
-        </form>
-      )}
+        </p>
+      </form>
     </AuthShell>
   );
 };

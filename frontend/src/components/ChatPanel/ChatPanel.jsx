@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import NewChatPanel from "../NewChatPanel/NewChatPanel";
-import UserAvatar from "../UserAvatar/UserAvatar";
 import { useAuth } from "../../context/AuthContext";
 import { useChat } from "../../context/ChatContext";
 import { useToast } from "../../context/ToastContext";
+import Cara from "../../diseno/Cara";
+import Panel from "../../diseno/Panel";
 import {
   getConversationsRequest,
   getMessagesRequest,
@@ -16,22 +17,12 @@ import { formatRelativeTime } from "../../utils/formatRelativeTime";
 const formatTime = (value) =>
   new Date(value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-const Avatar = ({ name, src, size = "h-10 w-10" }) => (
-  <UserAvatar name={name} src={src} size={size} text="text-sm" />
-);
-
-const iconButton =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-panel-2 text-paper hover:bg-white/10";
-
 const ConversationList = ({ conversations, loading, onSelect }) => {
   if (loading) {
     return (
-      <div className="space-y-2 p-3">
+      <div className="cargas" role="status" aria-label="Cargando">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-16 animate-pulse rounded-2xl bg-panel-2"
-          />
+          <div key={index} className="carga" />
         ))}
       </div>
     );
@@ -39,52 +30,35 @@ const ConversationList = ({ conversations, loading, onSelect }) => {
 
   if (conversations.length === 0) {
     return (
-      <div className="p-6 text-sm text-zinc-400">
-        Todavía no tenés conversaciones. Tocá{" "}
-        <span className="font-bold text-paper">Nuevo</span> para escribirle a
+      <p className="vac">
+        Todavía no tenés conversaciones. Tocá <b>Nuevo</b> para escribirle a
         alguien.
-      </div>
+      </p>
     );
   }
 
   return (
-    <ul className="space-y-1 p-2">
+    <ul className="nl">
       {conversations.map((conversation) => (
         <li key={conversation.id}>
-          <button
-            type="button"
-            onClick={() => onSelect(conversation)}
-            className="flex w-full items-center gap-3 rounded-2xl p-3 text-left transition hover:bg-panel-2"
-          >
-            <Avatar
-              name={conversation.otherUserName}
+          <button type="button" onClick={() => onSelect(conversation)}>
+            <Cara
+              nombre={conversation.otherUserName}
               src={conversation.otherAvatarUrl}
             />
-
-            <span className="min-w-0 flex-1">
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-sm font-bold text-paper">
-                  {conversation.otherUserName}
-                </span>
-                {conversation.lastMessageAt && (
-                  <span className="shrink-0 text-[13px] text-zinc-400">
-                    {formatRelativeTime(conversation.lastMessageAt)}
-                  </span>
-                )}
+            <span>
+              <b>{conversation.otherUserName}</b>
+              <span>
+                {conversation.lastMessageIsMine && "Vos: "}
+                {conversation.lastMessage}
               </span>
-
-              <span className="flex items-center justify-between gap-2">
-                <span className="truncate text-[13px] text-zinc-300">
-                  {conversation.lastMessageIsMine && "Vos: "}
-                  {conversation.lastMessage}
-                </span>
-                {conversation.unreadCount > 0 && (
-                  <span className="flex min-h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[13px] font-bold text-paper">
-                    {conversation.unreadCount}
-                  </span>
-                )}
-              </span>
+              {conversation.lastMessageAt && (
+                <small>{formatRelativeTime(conversation.lastMessageAt)}</small>
+              )}
             </span>
+            {conversation.unreadCount > 0 && (
+              <em role="img" aria-label={`${conversation.unreadCount} sin leer`} />
+            )}
           </button>
         </li>
       ))}
@@ -93,8 +67,8 @@ const ConversationList = ({ conversations, loading, onSelect }) => {
 };
 
 // Ventana de chat: lista de conversaciones y, al elegir una, el hilo de mensajes.
-// En el celular ocupa toda la pantalla; en la compu flota sobre el botón.
-const ChatPanel = () => {
+// Sale desde el botón flotante; `abierto` en false anima la salida.
+const ChatPanel = ({ abierto }) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const {
@@ -123,10 +97,12 @@ const ChatPanel = () => {
 
   // Abrir el chat desde una notificación o un perfil lleva directo a esa conversación.
   useEffect(() => {
+    // Al cerrar se borra el destino: la vista no cambia mientras el panel sale.
+    if (!abierto) return;
     setActiveId(panelTarget?.id ?? null);
     setHint(panelTarget?.other ?? null);
     setNewChatOpen(false);
-  }, [panelTarget]);
+  }, [abierto, panelTarget]);
 
   const isMine = useCallback(
     (message) =>
@@ -237,23 +213,34 @@ const ChatPanel = () => {
   }, [activeId, markRead, setActiveConversation, toast]);
 
   // Mensajes en vivo: se agregan al hilo abierto y actualizan la lista.
-  useEffect(
-    () =>
-      subscribe((message) => {
-        if (message.conversationId === activeId) {
-          scrollMode.current = "bottom";
-          setMessages((list) =>
-            list.some((item) => item.id === message.id)
-              ? list
-              : [...list, message],
-          );
-          if (!isMine(message)) markRead(activeId);
-        }
+  useEffect(() => {
+    if (!abierto) {
+      setActiveConversation(null);
+      return undefined;
+    }
 
-        bumpConversation(message, isMine(message));
-      }),
-    [activeId, bumpConversation, isMine, markRead, subscribe],
-  );
+    return subscribe((message) => {
+      if (message.conversationId === activeId) {
+        scrollMode.current = "bottom";
+        setMessages((list) =>
+          list.some((item) => item.id === message.id)
+            ? list
+            : [...list, message],
+        );
+        if (!isMine(message)) markRead(activeId);
+      }
+
+      bumpConversation(message, isMine(message));
+    });
+  }, [
+    abierto,
+    activeId,
+    bumpConversation,
+    isMine,
+    markRead,
+    setActiveConversation,
+    subscribe,
+  ]);
 
   useEffect(() => {
     const element = scrollRef.current;
@@ -322,165 +309,81 @@ const ChatPanel = () => {
     conversations.find((item) => item.id === activeId) ??
     (hint?.id === activeId ? hint : null);
 
+  const titulo = !activeId ? (
+    "Chat"
+  ) : current ? (
+    <Link to={`/profile/${current.otherUserName}`} onClick={closeChat}>
+      {current.otherUserName}
+    </Link>
+  ) : (
+    "Conversación"
+  );
+
   return (
-    <div
-      role="dialog"
-      aria-label="Chat"
-      className="fixed inset-x-0 top-0 z-[60] flex h-dvh flex-col bg-panel pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(36rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-3xl sm:py-0 sm:shadow-2xl sm:ring-1 sm:ring-white/10"
+    <Panel
+      abierto={abierto}
+      variante="chat"
+      titulo={titulo}
+      etiqueta="Chat"
+      onCerrar={closeChat}
+      onVolver={activeId ? () => setActiveId(null) : undefined}
+      etiquetaVolver="Volver a las conversaciones"
+      acciones={
+        !activeId &&
+        !newChatOpen && (
+          <button type="button" className="btn red" onClick={() => setNewChatOpen(true)}>
+            + Nuevo
+          </button>
+        )
+      }
     >
-      <header className="flex items-center gap-3 border-b border-white/10 px-3 py-3">
-        {activeId ? (
-          <>
-            <button
-              type="button"
-              onClick={() => setActiveId(null)}
-              aria-label="Volver a las conversaciones"
-              className={iconButton}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="h-5 w-5"
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" />
-              </svg>
-            </button>
-
-            {current ? (
-              <Link
-                to={`/profile/${current.otherUserName}`}
-                onClick={closeChat}
-                className="flex min-w-0 flex-1 items-center gap-3"
-              >
-                <Avatar
-                  name={current.otherUserName}
-                  src={current.otherAvatarUrl}
-                  size="h-9 w-9"
-                />
-                <span className="truncate font-bold text-paper">
-                  {current.otherUserName}
-                </span>
-              </Link>
-            ) : (
-              <span className="flex-1 font-bold text-paper">Conversación</span>
-            )}
-          </>
-        ) : (
-          <>
-            <h2 className="flex-1 pl-2 text-xl">Chat</h2>
-            {!newChatOpen && (
-              <button
-                type="button"
-                onClick={() => setNewChatOpen(true)}
-                className="springy rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-paper hover:scale-105 hover:bg-accent-hover"
-              >
-                + Nuevo
-              </button>
-            )}
-          </>
-        )}
-
-        <button
-          type="button"
-          onClick={closeChat}
-          aria-label="Cerrar chat"
-          className={iconButton}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className="h-5 w-5"
-            aria-hidden="true"
-          >
-            <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-      </header>
-
       {!activeId ? (
         newChatOpen ? (
-          <div className="flex min-h-0 flex-1 flex-col pt-3">
-            <NewChatPanel
-              onClose={() => setNewChatOpen(false)}
-              onStart={startConversation}
-            />
-          </div>
+          <NewChatPanel
+            onClose={() => setNewChatOpen(false)}
+            onStart={startConversation}
+          />
         ) : (
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <ConversationList
-              conversations={conversations}
-              loading={loadingList}
-              onSelect={selectConversation}
-            />
-          </div>
+          <ConversationList
+            conversations={conversations}
+            loading={loadingList}
+            onSelect={selectConversation}
+          />
         )
       ) : (
         <>
-          <div
-            ref={scrollRef}
-            className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-4"
-          >
+          <div ref={scrollRef} className="ms">
             {hasMore && (
-              <div className="pb-2 text-center">
-                <button
-                  type="button"
-                  onClick={loadOlder}
-                  disabled={loadingOlder}
-                  className="rounded-full bg-panel-2 px-4 py-1.5 text-[13px] text-zinc-300 hover:bg-white/10 disabled:opacity-60"
-                >
-                  {loadingOlder ? "Cargando..." : "Ver mensajes anteriores"}
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn gl"
+                onClick={loadOlder}
+                disabled={loadingOlder}
+              >
+                {loadingOlder ? "Cargando..." : "Ver mensajes anteriores"}
+              </button>
             )}
 
             {loadingMessages ? (
-              <p className="py-10 text-center text-sm text-zinc-400">
-                Cargando mensajes...
-              </p>
+              <div className="vac">Cargando mensajes...</div>
             ) : messages.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-400">
-                Todavía no hay mensajes. Escribí el primero.
-              </p>
+              <div className="vac">Todavía no hay mensajes. Escribí el primero.</div>
             ) : (
-              messages.map((message) => {
-                const mine = isMine(message);
-
-                return (
-                  <div
-                    key={message.id}
-                    className={`flex ${mine ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2 ${
-                        mine
-                          ? "rounded-br-md bg-accent text-paper"
-                          : "rounded-bl-md bg-panel-2 text-paper"
-                      }`}
-                    >
-                      <p className="whitespace-pre-line break-words text-sm">
-                        {message.content}
-                      </p>
-                      <p className="mt-1 text-right text-[13px] text-paper/60">
-                        {formatTime(message.createdAt)}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })
+              messages.map((message) => (
+                <p key={message.id} className={isMine(message) ? "yo" : undefined}>
+                  {message.content}
+                  <small>{formatTime(message.createdAt)}</small>
+                </p>
+              ))
             )}
           </div>
 
           <form
+            className="snd"
             onSubmit={(event) => {
               event.preventDefault();
               handleSend();
             }}
-            className="flex items-end gap-2 border-t border-white/10 p-2"
           >
             <textarea
               value={text}
@@ -495,19 +398,14 @@ const ChatPanel = () => {
               maxLength={2000}
               placeholder="Escribí un mensaje..."
               aria-label="Mensaje"
-              className="max-h-32 min-h-[44px] min-w-0 flex-1 resize-none rounded-2xl bg-panel-2 px-4 py-3 text-sm text-paper"
             />
-            <button
-              type="submit"
-              disabled={!text.trim() || sending}
-              className="h-11 rounded-full bg-accent px-5 text-sm font-bold text-paper transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <button type="submit" className="btn red" disabled={sending}>
               Enviar
             </button>
           </form>
         </>
       )}
-    </div>
+    </Panel>
   );
 };
 

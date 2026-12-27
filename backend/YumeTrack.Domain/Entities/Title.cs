@@ -13,6 +13,8 @@ namespace YumeTrack.Domain.Entities
         public string CanonicalTitle { get; set; } = null!;
         public string? Synopsis { get; set; }
         public string? PosterImageUrl { get; set; }
+        public string? CoverImageUrl { get; set; }
+        public string? TitleJa { get; set; }
         public string MediaType { get; set; } = null!;
 
         public int? EpisodeCount { get; set; }

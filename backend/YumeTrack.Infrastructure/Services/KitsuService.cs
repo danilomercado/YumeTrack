@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using YumeTrack.Application.DTOs.Kitsu;
 using YumeTrack.Application.DTOs.UserTitles;
@@ -11,15 +12,21 @@ namespace YumeTrack.Infrastructure.Services
         private readonly HttpClient _httpClient;
         private readonly ITranslationService _translationService;
         private readonly IMemoryCache _cache;
+        private readonly FeaturedCoverResolver _covers;
         private const int KitsuMaxLimit = 20;
         private const int TranslatedSynopsisCount = 6;
         private static readonly TimeSpan ListCacheDuration = TimeSpan.FromMinutes(10);
 
-        public KitsuService(HttpClient httpClient, ITranslationService translationService, IMemoryCache cache)
+        public KitsuService(
+            HttpClient httpClient,
+            ITranslationService translationService,
+            IMemoryCache cache,
+            FeaturedCoverResolver covers)
         {
             _httpClient = httpClient;
             _translationService = translationService;
             _cache = cache;
+            _covers = covers;
         }
 
         public async Task<List<TitleSearchResultDto>> SearchTitlesAsync(string query)
@@ -62,14 +69,20 @@ namespace YumeTrack.Infrastructure.Services
             return await TranslateSynopsesAsync(combined, "anime", cancellationToken);
         }
 
-        // El destacado de inicio muestra las primeras sinopsis: se traducen al español
-        // (con caché en base de datos) sobre una copia, sin tocar la lista cacheada.
+        // El destacado de inicio muestra las primeras sinopsis y fondos: se traducen al
+        // español (con caché en base de datos) y se elige un fondo nítido sobre una copia,
+        // sin tocar la lista cacheada.
         private async Task<List<TitleSearchResultDto>> TranslateSynopsesAsync(
             List<TitleSearchResultDto> titles,
             string mediaType,
             CancellationToken cancellationToken)
         {
             var translated = new List<TitleSearchResultDto>(titles.Count);
+
+            // Los fondos se piden en paralelo; la traducción usa la base y va en orden.
+            var covers = await Task.WhenAll(titles
+                .Take(TranslatedSynopsisCount)
+                .Select(title => _covers.ResolveAsync(title.Id, title.CoverImage, cancellationToken)));
 
             for (var position = 0; position < titles.Count; position++)
             {
@@ -88,6 +101,10 @@ namespace YumeTrack.Infrastructure.Services
                     Synopsis = await _translationService.GetTranslatedSynopsisAsync(
                         title.Id.ToString(), mediaType, title.Synopsis, "es", cancellationToken),
                     PosterImage = title.PosterImage,
+                    CoverImage = covers[position].Url,
+                    CoverIsSmall = covers[position].IsSmall,
+                    PosterImageLarge = title.PosterImageLarge,
+                    TitleJa = title.TitleJa,
                     MediaType = title.MediaType,
                     Status = title.Status,
                     StartDate = title.StartDate,
@@ -238,6 +255,25 @@ namespace YumeTrack.Infrastructure.Services
             return result;
         }
 
+        public async Task<TitleExtrasDto> GetTitleExtrasAsync(
+            string id,
+            string mediaType,
+            CancellationToken cancellationToken = default)
+        {
+            var kind = mediaType.Equals("manga", StringComparison.OrdinalIgnoreCase) ? "manga" : "anime";
+            using var response = await _httpClient.GetAsync($"{kind}/{id}", cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+                return new TitleExtrasDto(null, null);
+
+            response.EnsureSuccessStatusCode();
+
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+            var attributes = document.RootElement.GetProperty("data").GetProperty("attributes");
+
+            return new TitleExtrasDto(GetCoverImage(attributes), GetJapaneseTitle(attributes));
+        }
+
         private async Task<KitsuAnimeDto?> GetTitleByIdAsync(
             string id,
             string endpoint,
@@ -270,7 +306,12 @@ namespace YumeTrack.Infrastructure.Services
                 Title = GetTitle(attributes),
                 Synopsis = translatedSynopsis,
                 PosterImage = GetPosterImage(attributes),
+                CoverImage = GetCoverImage(attributes),
+                PosterImageLarge = GetImage(attributes, "posterImage", "large"),
+                TitleJa = GetJapaneseTitle(attributes),
                 MediaType = mediaType,
+                Status = TranslateStatus(GetOptionalString(attributes, "status")),
+                StartDate = GetOptionalString(attributes, "startDate"),
                 EpisodeCount = GetNullableInt(attributes, "episodeCount"),
                 ChapterCount = GetNullableInt(attributes, "chapterCount")
             };
@@ -317,6 +358,9 @@ namespace YumeTrack.Infrastructure.Services
                     Title = GetTitle(attributes),
                     Synopsis = GetOptionalString(attributes, "synopsis"),
                     PosterImage = GetPosterImage(attributes),
+                    CoverImage = GetCoverImage(attributes),
+                    PosterImageLarge = GetImage(attributes, "posterImage", "large"),
+                    TitleJa = GetJapaneseTitle(attributes),
                     MediaType = mediaType,
                     Status = TranslateStatus(GetOptionalString(attributes, "status")),
                     StartDate = GetOptionalString(attributes, "startDate"),
@@ -358,7 +402,7 @@ namespace YumeTrack.Infrastructure.Services
 
         private static string GetTitle(JsonElement attributes)
         {
-            if (attributes.TryGetProperty("titles", out var titles))
+            if (attributes.TryGetProperty("titles", out var titles) && titles.ValueKind == JsonValueKind.Object)
             {
                 if (titles.TryGetProperty("es_jp", out var esJp))
                     return esJp.GetString() ?? "Sin título";
@@ -379,22 +423,31 @@ namespace YumeTrack.Infrastructure.Services
             return "Sin título";
         }
 
-        private static string? GetPosterImage(JsonElement attributes)
+        private static string? GetPosterImage(JsonElement attributes) =>
+            GetImage(attributes, "posterImage", "medium", "small", "original");
+
+        private static string? GetCoverImage(JsonElement attributes) =>
+            GetImage(attributes, "coverImage", "original", "large");
+
+        // Kitsu manda seguido el objeto entero en null (coverImage: null).
+        private static string? GetImage(JsonElement attributes, string propertyName, params string[] sizes)
         {
-            if (attributes.TryGetProperty("posterImage", out var posterImage))
+            if (!attributes.TryGetProperty(propertyName, out var image) || image.ValueKind != JsonValueKind.Object)
+                return null;
+
+            foreach (var size in sizes)
             {
-                if (posterImage.TryGetProperty("medium", out var medium))
-                    return medium.GetString();
-
-                if (posterImage.TryGetProperty("small", out var small))
-                    return small.GetString();
-
-                if (posterImage.TryGetProperty("original", out var original))
-                    return original.GetString();
+                if (GetOptionalString(image, size) is { } url)
+                    return url;
             }
 
             return null;
         }
+
+        private static string? GetJapaneseTitle(JsonElement attributes) =>
+            attributes.TryGetProperty("titles", out var titles) && titles.ValueKind == JsonValueKind.Object
+                ? GetOptionalString(titles, "ja_jp")
+                : null;
 
         private static string? GetOptionalString(JsonElement element, string propertyName)
         {

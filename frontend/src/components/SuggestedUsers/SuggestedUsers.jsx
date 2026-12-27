@@ -1,98 +1,71 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import UserAvatar from "../UserAvatar/UserAvatar";
-import { getSuggestionsRequest } from "../../services/socialService";
-import {
-  followUserRequest,
-  unfollowUserRequest,
-} from "../../services/followService";
 import { useToast } from "../../context/ToastContext";
+import Persona from "../../diseno/Persona";
+import { followUserRequest, unfollowUserRequest } from "../../services/followService";
+import { getSuggestionsRequest } from "../../services/socialService";
 
-// A quién seguir: usuarios con lista y seguidores que todavía no seguís.
+// A quién seguir: personas con lista y seguidores que todavía no seguís.
 const SuggestedUsers = () => {
   const { toast } = useToast();
-  const [users, setUsers] = useState([]);
-  const [following, setFollowing] = useState({});
+  const [personas, setPersonas] = useState([]);
+  const [seguidas, setSeguidas] = useState({});
 
   useEffect(() => {
-    let cancelled = false;
+    let cancelado = false;
 
     getSuggestionsRequest()
-      .then((data) => {
-        if (!cancelled) setUsers(Array.isArray(data) ? data : []);
+      .then((datos) => {
+        if (!cancelado) setPersonas(Array.isArray(datos) ? datos : []);
       })
       .catch(() => {});
 
     return () => {
-      cancelled = true;
+      cancelado = true;
     };
   }, []);
 
-  if (users.length === 0) return null;
+  if (!personas.length) return null;
 
-  const toggle = async (user) => {
-    const was = Boolean(following[user.id]);
-    setFollowing((prev) => ({ ...prev, [user.id]: !was }));
+  const alternar = async (persona) => {
+    const antes = Boolean(seguidas[persona.id]);
+    setSeguidas((previas) => ({ ...previas, [persona.id]: !antes }));
 
     try {
-      if (was) {
-        await unfollowUserRequest(user.id);
+      if (antes) {
+        await unfollowUserRequest(persona.id);
       } else {
-        await followUserRequest(user.id);
-        toast(`Ahora seguís a ${user.userName}`);
+        await followUserRequest(persona.id);
+        toast(`Ahora seguís a ${persona.userName}`);
       }
     } catch (error) {
-      setFollowing((prev) => ({ ...prev, [user.id]: was }));
+      setSeguidas((previas) => ({ ...previas, [persona.id]: antes }));
       toast(error.message || "No se pudo actualizar", "error");
     }
   };
 
   return (
-    <div>
-      <h3 className="text-lg text-paper">A quién seguir</h3>
-
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-        {users.map((user, index) => (
-          <li
-            key={user.id}
-            style={{ "--i": index }}
-            className="stagger-item flex items-center gap-3 rounded-2xl bg-panel-2 p-3"
+    <>
+      <h2 className="h3">A quién seguir</h2>
+      <ul className="usg">
+        {personas.map((persona) => (
+          <Persona
+            key={persona.id}
+            nombre={persona.userName}
+            avatarUrl={persona.avatarUrl}
+            detalle={`${persona.titlesCount} títulos, ${persona.followersCount} seguidores`}
           >
-            <UserAvatar
-              name={user.userName}
-              src={user.avatarUrl}
-              tone={
-                user.id % 2 ? "bg-accent text-paper" : "bg-paper text-ground"
-              }
-            />
-
-            <div className="min-w-0 flex-1">
-              <Link
-                to={`/profile/${user.userName}`}
-                className="block truncate text-sm font-bold text-paper hover:text-accent-soft"
-              >
-                {user.userName}
-              </Link>
-              <p className="text-[13px] text-zinc-400">
-                {user.titlesCount} títulos · {user.followersCount} seguidores
-              </p>
-            </div>
-
             <button
               type="button"
-              onClick={() => toggle(user)}
-              className={`springy rounded-full px-4 py-1.5 text-[13px] font-bold hover:scale-105 ${
-                following[user.id]
-                  ? "bg-white/10 text-zinc-200"
-                  : "bg-paper text-ground hover:bg-accent hover:text-paper"
-              }`}
+              className={`btn fol ${seguidas[persona.id] ? "gl" : "wh"}`}
+              aria-pressed={Boolean(seguidas[persona.id])}
+              onClick={() => alternar(persona)}
             >
-              {following[user.id] ? "Siguiendo" : "+ Seguir"}
+              {seguidas[persona.id] ? "Siguiendo" : "+ Seguir"}
             </button>
-          </li>
+          </Persona>
         ))}
       </ul>
-    </div>
+    </>
   );
 };
 

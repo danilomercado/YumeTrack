@@ -34,10 +34,12 @@ namespace YumeTrack.Infrastructure.DependencyInjection
             services.AddScoped<NotificationService>();
 
             services.AddHttpClient<ITranslationService, TranslationService>();
-            services.AddHttpClient<IKitsuService, KitsuService>(client =>
-            {
-                client.BaseAddress = new Uri("https://kitsu.io/api/edge/");
-            });
+            var kitsuApi = new Uri("https://kitsu.io/api/edge/");
+            services.AddHttpClient<IKitsuService, KitsuService>(client => client.BaseAddress = kitsuApi);
+
+            // Sin redirecciones: las imágenes solo se piden a los hosts permitidos.
+            services.AddHttpClient<FeaturedCoverResolver>(client => client.BaseAddress = kitsuApi)
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 
             return services;
